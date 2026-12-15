@@ -2,7 +2,6 @@ using System;
 using Codebase.Data;
 using CodeBase.Logic.Player;
 using UnityEngine;
-using UnityEngine.UI;
 using static CodeBase.UI.UiKit;
 
 namespace CodeBase.UI
@@ -31,19 +30,7 @@ namespace CodeBase.UI
         {
             if (_page != null) Clear(_page);
             _page = Overlay(_hud,"Main menu",255);
-            Art(_page,16);
-            var rail = Box(_page,"Menu",-548,0,716,1000);
-            Paint(rail,Night,230);
-            Paint(Box(rail,"Accent",-301,400,78,11),Coral);
-            Label(rail,"R O A D    J O U R N A L",40,400,29,Gold);
-            Label(rail,"RUNNER",0,263,144).fontStyle = FontStyle.BoldAndItalic;
-            int next = Campaign.Next;
-            Label(rail,$"STAGE  {next:00}     /     {StageCatalog.Names[next-1].ToUpperInvariant()}",0,127,34,Mint);
-            ActionKey(rail,"Play","DRIVE     >>",0,9,586,()=>_start(next),true,121);
-            ActionKey(rail,"Levels","LEVELS",0,-124,586,()=>Grid(false));
-            ActionKey(rail,"Garage","GARAGE",-152,-245,281,Garage);
-            ActionKey(rail,"Story","STORY",152,-245,281,()=>Grid(true));
-            Score(rail,0,-391);
+            SpringMenu.Show(_page,Campaign,_start,()=>Grid(false),Garage,()=>Grid(true));
         }
 
         private void Score(RectTransform parent, float x, float y)

@@ -69,6 +69,32 @@ namespace Runner.PlayModeTests
         }
 
         [UnityTest]
+        public IEnumerator MainMenuArtLeavesAllFourButtonsTappable()
+        {
+            yield return null;
+            Canvas.ForceUpdateCanvases();
+            var menu = GameObject.Find("Main menu");
+            var images = menu.GetComponentsInChildren<RawImage>();
+            foreach (string art in new[] { "SpringDrive", "RunnerTitle", "TravelIcons" })
+                Assert.IsTrue(images.Any(i => i.texture != null && i.texture.name == art),art);
+
+            foreach (string name in new[] { "Play", "Levels", "Garage", "Story" })
+            {
+                var key = Key(name);
+                var rect = key.GetComponent<RectTransform>();
+                var pointer = new PointerEventData(EventSystem.current)
+                {
+                    position = RectTransformUtility.WorldToScreenPoint(null,rect.TransformPoint(rect.rect.center))
+                };
+                Assert.IsTrue(Screen.safeArea.Contains(pointer.position),name);
+                var hits = new System.Collections.Generic.List<RaycastResult>();
+                EventSystem.current.RaycastAll(pointer,hits);
+                Assert.IsNotEmpty(hits,name);
+                Assert.AreSame(key.gameObject,hits[0].gameObject,name);
+            }
+        }
+
+        [UnityTest]
         public IEnumerator GarageHonorsLocksAndSavesOnlySelectedCars()
         {
             Tap("Story");
