@@ -14,7 +14,8 @@ namespace CodeBase.Logic
         private PlayerVehicle _vehicle;
         private Transform _root;
         private Material _material;
-        private Mesh _coin, _barricade, _arch;
+        private Mesh _coin, _barricade, _arch, _car, _truck;
+        private readonly List<(Transform prop, Vector3 target)> _traffic = new List<(Transform, Vector3)>();
         private Collider _finish;
         private int _first, _next;
 
@@ -34,6 +35,8 @@ namespace CodeBase.Logic
             _coin = CourseMeshes.Coin();
             _barricade = CourseMeshes.Barricade();
             _arch = CourseMeshes.Finish();
+            if (level >= 5) _car = CourseMeshes.Traffic(false);
+            if (level >= 9) _truck = CourseMeshes.Traffic(true);
 
             foreach (var item in TestCourse.Layout(level))
             {
@@ -48,6 +51,14 @@ namespace CodeBase.Logic
                         break;
                     case TestCourse.Kind.Finish:
                         _finish = Place(item, _arch, new Vector3(10f, 4f, 0.5f), 2f);
+                        break;
+                    case TestCourse.Kind.Traffic:
+                    case TestCourse.Kind.Truck:
+                        bool truck = item.Type == TestCourse.Kind.Truck;
+                        var body = Place(item, truck ? _truck : _car,
+                            new Vector3(2.15f, 2f, truck ? 6.6f : 4.2f), 1f);
+                        body.gameObject.AddComponent<RoadObstacle>();
+                        _traffic.Add((body.transform, body.transform.position));
                         break;
                 }
             }
@@ -81,6 +92,15 @@ namespace CodeBase.Logic
                 _items[_next++].SetActive(true);
             while (_first < _next && _items[_first].transform.position.z < z - 12f)
                 _items[_first++].SetActive(false);
+            foreach (var (prop, target) in _traffic)
+            {
+                if (!prop.gameObject.activeSelf) continue;
+                // Meet the car at the marked gate, already settled in the blocked lane.
+                float gap = target.z - z;
+                float slide = Level >= 9 ? Mathf.SmoothStep(0, 1, (gap - 32) / 38f) : 0;
+                float side = target.x == 0 ? 1 : -Mathf.Sign(target.x);
+                prop.position = target + new Vector3(side * LaneMotion.LaneWidth * slide, 0, gap * .26f);
+            }
         }
 
         private void OnTriggerEnter(Collider other)
@@ -109,6 +129,8 @@ namespace CodeBase.Logic
             Destroy(_coin);
             Destroy(_barricade);
             Destroy(_arch);
+            Destroy(_car);
+            Destroy(_truck);
         }
     }
 }

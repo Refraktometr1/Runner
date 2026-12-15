@@ -90,6 +90,31 @@ namespace CodeBase.Logic
             return mesh.Build("Finish");
         }
 
+        public static Mesh Traffic(bool truck)
+        {
+            var model = new CourseMeshes();
+            Color32 paint = truck ? new Color32(244, 127, 45, 255) : new Color32(226, 54, 77, 255);
+            float front = truck ? -3.3f : -2.1f;
+            model.Box(0, .73f, 0, 2.12f, .93f, -front * 2, paint);
+            model.Box(0, .62f, front, 1.14f, .52f, .05f, Navy);
+            model.Box(0, .32f, front, 2.18f, .16f, .14f, White);
+            float cab = truck ? -2.2f : 0f;
+            model.Box(0, 1.45f, cab, 1.88f, truck ? 1.5f : .74f, 2f, Navy);
+            model.Box(0, truck ? 2.18f : 1.82f, cab, 2f, .13f, 2.1f, paint);
+            if (truck)
+            {
+                model.Box(0, 1.97f, 1.05f, 2.25f, 2.35f, 4.35f, White);
+                model.Box(0, 2.18f, 1.05f, 2.29f, .48f, 4.4f, Gold);
+            }
+            for (int s = -1; s <= 1; s += 2)
+            {
+                model.Box(.8f * s, .78f, front, .41f, .25f, .08f, Gold);
+                model.Box(.94f * s, .38f, front + .7f, .38f, .76f, .8f, Navy);
+                model.Box(.94f * s, .38f, -front - .7f, .38f, .76f, .8f, Navy);
+            }
+            return model.Build(truck ? "Truck" : "Traffic");
+        }
+
         private void Box(float x, float y, float z, float width, float height, float depth, Color32 color)
         {
             var a = new Vector3(x - width / 2, y - height / 2, z - depth / 2);
