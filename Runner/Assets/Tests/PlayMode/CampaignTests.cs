@@ -2,10 +2,10 @@ using System.Collections;
 using System.Linq;
 using NUnit.Framework;
 using UnityEngine;
-using UnityEngine.EventSystems;
 using UnityEngine.SceneManagement;
 using UnityEngine.TestTools;
 using UnityEngine.UI;
+using static Runner.PlayModeTests.MenuInput;
 
 namespace Runner.PlayModeTests
 {
@@ -54,20 +54,6 @@ namespace Runner.PlayModeTests
             }
         }
 
-        private static Button Key(string name)
-        {
-            var button = GameObject.Find(name);
-            Assert.IsNotNull(button,name);
-            return button.GetComponent<Button>();
-        }
-
-        private static void Tap(string name)
-        {
-            var button = Key(name);
-            Assert.IsTrue(button.interactable,name);
-            ExecuteEvents.Execute(button.gameObject,new PointerEventData(EventSystem.current),ExecuteEvents.pointerClickHandler);
-        }
-
         [UnityTest]
         public IEnumerator MainMenuArtLeavesAllFourButtonsTappable()
         {
@@ -79,18 +65,37 @@ namespace Runner.PlayModeTests
                 Assert.IsTrue(images.Any(i => i.texture != null && i.texture.name == art),art);
 
             foreach (string name in new[] { "Play", "Levels", "Garage", "Story" })
+                AssertTappable(name);
+        }
+
+        [UnityTest]
+        public IEnumerator NewCampaignShowsFourChaptersAndOnlyFirstRouteIsOpen()
+        {
+            Tap("Levels");
+            yield return null;
+            Canvas.ForceUpdateCanvases();
+            var art = GameObject.Find("Routes").GetComponentsInChildren<RawImage>();
+            var covers = art.Where(i => i.texture != null && i.texture.name == "ChapterViews");
+            Assert.AreEqual(4,covers.Select(i => i.uvRect).Distinct().Count());
+            Assert.AreEqual("0 / 48",GameObject.Find("Routes/Chapters/Stars/Label").GetComponent<Text>().text);
+            for (int level=1; level<=16; level++)
+                Assert.AreEqual(level == 1,Key($"Level {level:00}").interactable);
+            AssertTappable("Level 01");
+            AssertTappable("Back");
+            Tap("Back");
+            Assert.IsNotNull(GameObject.Find("Main menu"));
+        }
+
+        private static void CheckCompletedRoutes()
+        {
+            Canvas.ForceUpdateCanvases();
+            Assert.AreEqual("48 / 48",GameObject.Find("Routes/Chapters/Stars/Label").GetComponent<Text>().text);
+            for (int level=1; level<=16; level++)
             {
-                var key = Key(name);
-                var rect = key.GetComponent<RectTransform>();
-                var pointer = new PointerEventData(EventSystem.current)
-                {
-                    position = RectTransformUtility.WorldToScreenPoint(null,rect.TransformPoint(rect.rect.center))
-                };
-                Assert.IsTrue(Screen.safeArea.Contains(pointer.position),name);
-                var hits = new System.Collections.Generic.List<RaycastResult>();
-                EventSystem.current.RaycastAll(pointer,hits);
-                Assert.IsNotEmpty(hits,name);
-                Assert.AreSame(key.gameObject,hits[0].gameObject,name);
+                string name = $"Level {level:00}";
+                AssertTappable(name);
+                Assert.IsTrue(Key(name).interactable,name);
+                Assert.AreEqual(3,Key(name).GetComponentsInChildren<RawImage>().Length,name);
             }
         }
 
@@ -151,6 +156,8 @@ namespace Runner.PlayModeTests
             }
             Tap("Back");
             Tap("Levels");
+            yield return null;
+            CheckCompletedRoutes();
             Tap("Level 01");
             var full = PlayerPrefs.GetString("Progress");
             yield return Drive(1);
