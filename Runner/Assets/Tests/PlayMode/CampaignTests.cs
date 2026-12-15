@@ -100,6 +100,27 @@ namespace Runner.PlayModeTests
         }
 
         [UnityTest]
+        public IEnumerator GarageShowsRoadsterAndRestoresItAfterPreview()
+        {
+            Tap("Garage");
+            yield return null;
+            Canvas.ForceUpdateCanvases();
+            Assert.IsNull(GameObject.Find("Road(Clone)"));
+            Assert.IsNotNull(GameObject.Find("Podium").GetComponent<CanvasRenderer>().GetMesh());
+            foreach (string name in new[] { "Next car", "Previous car", "Back" }) AssertTappable(name);
+            Tap("Next car");
+            yield return null;
+            Assert.IsNull(GameObject.Find("Roadster"));
+            AssertTappable("Select car");
+            Tap("Previous car");
+            foreach (string name in new[] { "Roadster", "Glazing" })
+                Assert.IsNotNull(GameObject.Find(name).GetComponent<MeshFilter>().sharedMesh,name);
+            Tap("Back");
+            yield return null;
+            Assert.IsNull(GameObject.Find("Garage stage"));
+        }
+
+        [UnityTest]
         public IEnumerator GarageHonorsLocksAndSavesOnlySelectedCars()
         {
             Tap("Story");
