@@ -30,7 +30,7 @@ namespace CodeBase.UI
         {
             if (_page != null) Clear(_page);
             _page = Overlay(_hud,"Main menu",255);
-            SpringMenu.Show(_page,Campaign,_start,()=>Grid(false),Garage,()=>Grid(true));
+            SpringMenu.Show(_page,Campaign,_start,Levels,Garage,Gallery);
         }
 
         private void Score(RectTransform parent, float x, float y)
@@ -45,38 +45,40 @@ namespace CodeBase.UI
             GarageView.Show(_hud,_vehicle,_progress,_save,Home);
         }
 
-        private void Grid(bool gallery)
+        private void Levels()
         {
             Clear(_page);
-            _page = Overlay(_hud,gallery ? "Gallery" : "Routes",255);
+            _page = Overlay(_hud,"Routes",255);
+            LevelSelect.Show(_page,Campaign,_start,Home);
+        }
+
+        private void Gallery()
+        {
+            Clear(_page);
+            _page = Overlay(_hud,"Gallery",255);
             Art(_page,16,1);
             Overlay(_page,"Shade",224);
             ActionKey(_page,"Back","<  MENU",-733,413,241,Home,false,88);
-            Label(_page,gallery ? "STORY GALLERY" : "SELECT LEVEL",0,411,62).fontStyle = FontStyle.BoldAndItalic;
+            Label(_page,"STORY GALLERY",0,411,62).fontStyle = FontStyle.BoldAndItalic;
             Score(_page,717,413);
             for (int chapter=0; chapter<4; chapter++)
             {
                 int x = chapter*432-648;
                 Label(_page,StageCatalog.Districts[chapter].ToUpperInvariant(),x,302,33,Gold);
                 for (int i=1; i<=4; i++)
-                    Card(chapter*4+i,x,377-185*i,gallery);
+                    StoryCard(chapter*4+i,x,377-185*i);
             }
         }
 
-        private void Card(int level, int x, int y, bool gallery)
+        private void StoryCard(int level, int x, int y)
         {
-            bool open = gallery ? Campaign.Completed(level) : Campaign.Open(level);
-            string name = (gallery ? "Scene " : "Level ")+level.ToString("00");
-            Action go = gallery ? () => StoryPlayer.Show(_hud,level) : () => _start(level);
+            bool open = Campaign.Completed(level);
+            string name = $"Scene {level:00}";
+            Action go = () => StoryPlayer.Show(_hud,level);
             var card = ActionKey(_page,name,"",x,y,409,open ? go : null,false,164).transform;
             Art(Box(card,"Cover",-101,0,183,127),level,0,!open);
             Label(card,level.ToString("00"),94,32,60,open ? White : Muted);
-            if (!open || gallery)
-                Label(card,open ? "WATCH" : "LOCKED",94,-35,26,open ? Mint : Muted);
-            else if (!Campaign.Completed(level))
-                Label(card,"DRIVE  >>",94,-35,28,Mint);
-            else
-                for (int i=0; i<3; i++) Star(card,52+42*i,-35,i<Campaign.Score(Campaign.Awards[level-1]),40);
+            Label(card,open ? "WATCH" : "LOCKED",94,-35,26,open ? Mint : Muted);
         }
     }
 }
