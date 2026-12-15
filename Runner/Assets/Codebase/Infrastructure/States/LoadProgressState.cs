@@ -31,15 +31,11 @@ namespace CodeBase.Infrastructure.States
 
     private void LoadProgressOrInitNew()
     {
-      _progressService.Progress = 
-        _saveLoadProgress.LoadProgress() 
-        ?? NewProgress();
-    }
-
-    private PlayerProgress NewProgress()
-    {
-      var progress = new PlayerProgress("Main");
-      return progress;
+      var progress = _saveLoadProgress.LoadProgress() ?? new PlayerProgress("Main");
+      // Older saves used properties that JsonUtility did not serialize.
+      if (string.IsNullOrEmpty(progress.WorldData?.LevelName))
+        progress.WorldData = new WorldData("Main");
+      _progressService.Progress = progress;
     }
   }
 }
