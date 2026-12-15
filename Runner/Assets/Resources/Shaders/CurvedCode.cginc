@@ -19,6 +19,7 @@ struct v2f
 
 sampler2D _MainTex;
 float4 _MainTex_ST;
+fixed4 _Color;
 float _CurveStrength;
 
 
@@ -38,7 +39,7 @@ v2f vert(appdata v)
 
 	o.uv = TRANSFORM_TEX(v.uv, _MainTex);
 
-	o.color = v.color;
+	o.color = v.color * _Color;
 
 	UNITY_TRANSFER_FOG(o, o.vertex);
 	return o;
