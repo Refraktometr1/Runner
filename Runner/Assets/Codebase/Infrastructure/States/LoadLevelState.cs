@@ -1,6 +1,7 @@
 ﻿using CodeBase.CameraLogic;
 using CodeBase.Infrastructure.Factory;
 using CodeBase.Infrastructure.Services.PersistentProgress;
+using CodeBase.Logic.Player;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using Zenject;
@@ -73,6 +74,7 @@ namespace CodeBase.Infrastructure.States
     private void InitHud(GameObject hero)
     {
       GameObject hud = _gameFactory.CreateHud();
+      LaneButton.CreatePair(hud.transform, hero.GetComponent<HeroMove>());
     }
 
     private void CameraFollow(GameObject hero) =>
