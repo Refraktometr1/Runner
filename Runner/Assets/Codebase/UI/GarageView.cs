@@ -3,6 +3,7 @@ using Codebase.Data;
 using CodeBase.Logic.Player;
 using UnityEngine;
 using static CodeBase.UI.UiKit;
+using static CodeBase.UI.SpringKit;
 
 namespace CodeBase.UI
 {
@@ -12,6 +13,7 @@ namespace CodeBase.UI
         private readonly PlayerVehicle _vehicle;
         private readonly PlayerProgress _progress;
         private readonly Action _save;
+        private readonly GarageStage _stage;
         private RectTransform _details;
         private int _number;
 
@@ -20,22 +22,21 @@ namespace CodeBase.UI
             _vehicle = vehicle;
             _progress = progress;
             _save = save;
+            _stage = GarageStage.Open(Camera.main);
             _root = Overlay(hud,"Showroom",0);
         }
 
         public static void Show(Transform hud, PlayerVehicle vehicle, PlayerProgress progress, Action save, Action back)
         {
             var view = new GarageView(hud,vehicle,progress,save);
-            var camera = Camera.main;
-            camera.fieldOfView = 42f;
-            camera.transform.position = new Vector3(5,3.6f,-5.3f);
-            camera.transform.LookAt(Vector3.up*.8f);
-            camera.transform.Rotate(0,-14,0,Space.World);
-            ActionKey(view._root,"Back","<  MENU",-719,410,250,() =>
+            var menu = Box(view._root,"Back",-738,414,242,98);
+            Key(menu,CandyFace.Style.Tile,() =>
             {
+                UnityEngine.Object.Destroy(view._stage.gameObject);
                 Clear(view._root);
                 back();
             });
+            Caption(menu,"<  Menu",0,2,46,Cocoa,218);
             view.Preview(progress.SelectedCar);
         }
 
@@ -44,21 +45,40 @@ namespace CodeBase.UI
             if (_details != null) Clear(_details);
             _number = (number-1+_vehicle.CarCount)%_vehicle.CarCount+1;
             _vehicle.BeginAttempt(_number);
+            _stage.Frame(_vehicle.transform);
             _vehicle.GetComponent<HeroMove>().enabled = false;
             var car = _vehicle.GetCar(_number);
             bool available = car.RequiredStars <= _progress.Campaign.Stars;
             bool selected = _progress.SelectedCar == _number;
-            _details = Box(_root,"Details",-540,-55,620,741);
-            Paint(_details,Night,245);
-            Label(_details,"G A R A G E",0,290,34,Gold);
-            Label(_details,$"CAR  {_number:00}",0,169,77).fontStyle = FontStyle.BoldAndItalic;
-            ActionKey(_details,"Previous car","<",-231,169,109,()=>Preview(_number-1));
-            ActionKey(_details,"Next car",">",231,169,109,()=>Preview(_number+1));
-            Label(_details,car.Hearts == 1 ? "1 HEART" : $"{car.Hearts} HEARTS",0,42,42,Coral);
-            Label(_details,car.RequiredStars == 0 ? "STARTER" : $"UNLOCK AT  {car.RequiredStars}  STARS",0,-55,31,Muted);
-            Label(_details,$"YOU HAVE  {_progress.Campaign.Stars}  STARS",0,-121,30,Mint);
-            ActionKey(_details,"Select car",!available ? "LOCKED" : selected ? "SELECTED" : "SELECT",
-                0,-245,458,available && !selected ? Select : null,available && !selected,113);
+            _details = Box(_root,"Details",-548,-55,588,728);
+            Plate(_details,CandyFace.Style.Tile);
+            Icon(_details,1,-137,275,143);
+            Caption(_details,"Garage",57,279,68,Cocoa,276);
+            Caption(_details,$"Car {_number:00}",0,130,72,Cocoa,280);
+            Arrow("Previous car","<",-209,-1);
+            Arrow("Next car",">",209,1);
+            Caption(_details,car.Hearts == 1 ? "1 heart" : $"{car.Hearts} hearts",0,20,44,0xb93942,445);
+            Caption(_details,car.RequiredStars == 0 ? "Starter" : $"Unlock at {car.RequiredStars} stars",
+                0,-53,38,Cocoa,470);
+            Icon(_details,3,-110,-133,68);
+            Caption(_details,$"{_progress.Campaign.Stars} / 48",32,-134,42,Cocoa,208);
+            Selector(available,selected);
+        }
+
+        private void Arrow(string name, string symbol, int x, int direction)
+        {
+            var key = Box(_details,name,x,130,116,105);
+            Key(key,CandyFace.Style.Drive,()=>Preview(_number+direction));
+            Caption(key,symbol,0,3,64,Cocoa,96);
+        }
+
+        private void Selector(bool available, bool selected)
+        {
+            var key = Box(_details,"Select car",0,-249,449,118);
+            bool active = available && !selected;
+            Key(key,active ? CandyFace.Style.Drive : CandyFace.Style.Ribbon,active ? Select : null);
+            string status = !available ? "Locked" : selected ? "Selected" : "Select";
+            Caption(key,status,0,3,53,selected ? 0x24734f : Cocoa,400);
         }
 
         private void Select()

@@ -29,7 +29,7 @@ namespace CodeBase.UI
                 Layer(13,0,0xffb634,0xd83917);
                 Layer(15,5,0xffd64c,0xfe6224);
                 Layer(20,5,0xffae23,0xff5728);
-                Glint(mesh,w,h);
+                if (w > 2*h) Glint(mesh,w,h);
             }
             else
             {
