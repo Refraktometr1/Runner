@@ -44,6 +44,7 @@ GameObject:
   - component: {fileID: 8133042059331794905}
   - component: {fileID: 7216672372479370197}
   - component: {fileID: 6736807168434538478}
+  - component: {fileID: 1804048123147816032}
   m_Layer: 0
   m_Name: Hero
   m_TagString: Untagged
@@ -128,6 +129,35 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   _forwardSpeed: 50
+--- !u!114 &1804048123147816032
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5896178067821759676}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ba29daf2119c418296c890ce26006393, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  _starterModel: {fileID: 1120799682411297924}
+  _cars:
+  - Model: {fileID: 3677894946785537377, guid: 0f5017e568119064682104bfbf971e04, type: 3}
+    Hearts: 1
+    RequiredStars: 0
+  - Model: {fileID: 5570834383212164802, guid: f809a6e8c6716a6409cdfdc94cdfd777, type: 3}
+    Hearts: 1
+    RequiredStars: 0
+  - Model: {fileID: 4347893152472161508, guid: 42513b6dcf931e249b6405d9773587f7, type: 3}
+    Hearts: 2
+    RequiredStars: 6
+  - Model: {fileID: 1134809709953035228, guid: 1cc5b559d2dedc049a2264163916c77b, type: 3}
+    Hearts: 2
+    RequiredStars: 14
+  - Model: {fileID: 9172681588447873173, guid: 1d6a211251c4aad4a83e5084ef1b73e2, type: 3}
+    Hearts: 3
+    RequiredStars: 24
 --- !u!1001 &3976592795831291998
 PrefabInstance:
   m_ObjectHideFlags: 0
