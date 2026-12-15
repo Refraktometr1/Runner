@@ -2,7 +2,7 @@ Shader "Runner/Roadster"
 {
     SubShader
     {
-        Tags { "RenderType"="Opaque" }
+        Tags { "RenderType"="Opaque" "DisableBatching"="True" }
         Pass
         {
             CGPROGRAM
@@ -20,6 +20,19 @@ Shader "Runner/Roadster"
 
             Interpolators vert(appdata_full v)
             {
+                // Wheel UV0 holds the local axle (Y, Z) in metres. Body and spare use (0, 0).
+                float2 axle = v.texcoord.xy;
+                if (axle.x > 0.0)
+                {
+                    // Cars travel along world +Z. Axle height is the rolling radius.
+                    float angle = unity_ObjectToWorld._m23 / axle.x;
+                    float s, c;
+                    sincos(angle, s, c);
+                    float2x2 roll = float2x2(c, -s, s, c);
+                    v.vertex.yz = axle + mul(roll, v.vertex.yz - axle);
+                    v.normal.yz = mul(roll, v.normal.yz);
+                }
+
                 Interpolators o;
                 o.position = UnityObjectToClipPos(v.vertex);
                 o.normal = mul((float3x3)UNITY_MATRIX_IT_MV, v.normal);
