@@ -43,8 +43,9 @@ namespace CodeBase.UI
             ink.Gradient(0x15182d, near, 0, 395);
             float center = close ? 550 : 980;
             Road(ink, center);
-            if (!_locked)
-                PosterCar.Draw(ink, close ? 630 : 1140, close ? 198 : 86, close ? 0.85f : 1.55f, Paint[_chapter]);
+            if (_locked) return;
+            JournalDetails.Draw(ink,_level,close);
+            if (!close) PosterCar.Draw(ink,1140,86,1.55f,Paint[_chapter]);
         }
 
         private void Sunset(PosterInk ink, int x, System.Random r)

@@ -38,6 +38,10 @@ namespace CodeBase.UI
             ActionKey(transform,"Skip","SKIP  >>",716,406,240,Finish,false,86);
             _counter = Label(ribbon,"",-234,76,28,Gold,1190,TextAnchor.MiddleLeft);
             _caption = Label(ribbon,"",-234,0,39,White,1190,TextAnchor.MiddleLeft);
+            _caption.horizontalOverflow = HorizontalWrapMode.Wrap;
+            _caption.resizeTextForBestFit = true;
+            _caption.resizeTextMinSize = 28;
+            _caption.resizeTextMaxSize = 39;
             ActionKey(ribbon,"Continue","CONTINUE",659,19,352,Advance,true);
             _music = gameObject.AddComponent<StoryMusic>();
             _music.Play(StageCatalog.Chapter(level));
