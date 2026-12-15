@@ -115,7 +115,7 @@ namespace CodeBase.Logic
             return model.Build(truck ? "Truck" : "Traffic");
         }
 
-        private void Box(float x, float y, float z, float width, float height, float depth, Color32 color)
+        internal void Box(float x, float y, float z, float width, float height, float depth, Color32 color)
         {
             var a = new Vector3(x - width / 2, y - height / 2, z - depth / 2);
             Vector3 b = a + Vector3.up * height, c = b + Vector3.right * width, d = a + Vector3.right * width;
@@ -135,7 +135,7 @@ namespace CodeBase.Logic
             Triangle(a, c, d, color);
         }
 
-        private void Triangle(Vector3 a, Vector3 b, Vector3 c, Color32 color)
+        internal void Triangle(Vector3 a, Vector3 b, Vector3 c, Color32 color)
         {
             int index = _vertices.Count;
             _vertices.Add(a);
@@ -148,7 +148,7 @@ namespace CodeBase.Logic
             }
         }
 
-        private Mesh Build(string name)
+        internal Mesh Build(string name)
         {
             var mesh = new Mesh { name = name };
             mesh.SetVertices(_vertices);

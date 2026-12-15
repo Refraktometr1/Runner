@@ -53,7 +53,8 @@ namespace CodeBase.Infrastructure.States
     {
       GameObject hero = _gameFactory.CreateHero(Vector3.zero);
       _gameFactory.CreateRoad(hero.transform);
-      _gameFactory.CreateRoadsideEnvironment(hero.transform);
+      if (_level <= 4) _gameFactory.CreateRoadsideEnvironment(hero.transform);
+      else new GameObject("District").AddComponent<ChapterScenery>().Construct(hero.transform,_level);
       GameObject hud = _gameFactory.CreateHud();
       hud.GetComponent<CanvasScaler>().screenMatchMode = CanvasScaler.ScreenMatchMode.Expand;
       foreach (var reader in _gameFactory.ProgressReaders)
