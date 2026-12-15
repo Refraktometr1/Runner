@@ -307,7 +307,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: fe0c91c4c21df5f42bcaa1502a20d48d, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  curveStrength: 0.01
+  curveVerticalStrength: 0.01
 --- !u!1 &2033540040
 GameObject:
   m_ObjectHideFlags: 0
