@@ -4,6 +4,7 @@ using UnityEngine.UI;
 
 namespace CodeBase.Logic.Player
 {
+    [RequireComponent(typeof(CanvasRenderer))]
     public sealed class VehicleHud : MaskableGraphic
     {
         private static readonly Vector2[] Heart =

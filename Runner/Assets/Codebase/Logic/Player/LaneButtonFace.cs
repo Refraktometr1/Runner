@@ -4,6 +4,7 @@ using UnityEngine.UI;
 namespace CodeBase.Logic.Player
 {
     // Draw the touch controls in canvas units so the icons need no font or sprite atlas.
+    [RequireComponent(typeof(CanvasRenderer))]
     public sealed class LaneButtonFace : MaskableGraphic
     {
         public bool Right { get; set; }
