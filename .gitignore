@@ -10,6 +10,7 @@ Runner/Assembly-CSharp-Editor.csproj
 Runner/Assets/Plugins/Editor/JetBrains
 Runner/Assets/Plugins/Editor/JetBrains.meta
 Runner/Library
+Runner/Builds/
 Runner/Logs
 Runner/obj
 Runner/UserSettings
