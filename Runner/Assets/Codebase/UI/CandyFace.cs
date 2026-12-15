@@ -46,7 +46,7 @@ namespace CodeBase.UI
             Round(mesh,new Rect(x+85,y,11,9),4.5f,0xfff5bd,0xffe998);
         }
 
-        private static void Round(VertexHelper mesh, Rect r, float radius, int top, int bottom)
+        internal static void Round(VertexHelper mesh, Rect r, float radius, int top, int bottom, Rect uv = default)
         {
             const int steps = 12;
             int first = mesh.currentVertCount;
@@ -61,7 +61,7 @@ namespace CodeBase.UI
                     var point = new Vector2(cx+radius*Mathf.Cos(angle),cy+radius*Mathf.Sin(angle));
                     var tint = Color32.Lerp(shade,light,(point.y-r.yMin)/r.height);
                     int index = mesh.currentVertCount;
-                    mesh.AddVert(point,tint,Vector2.zero);
+                    mesh.AddVert(point,tint,Rect.NormalizedToPoint(uv,Rect.PointToNormalized(r,point)));
                     if (index >= first+2) mesh.AddTriangle(first,index,index-1);
                 }
             }

@@ -3,13 +3,12 @@ using Codebase.Data;
 using UnityEngine;
 using UnityEngine.UI;
 using static CodeBase.UI.UiKit;
+using static CodeBase.UI.SpringKit;
 
 namespace CodeBase.UI
 {
     internal static class SpringMenu
     {
-        private const int Cocoa = 0x602e1d;
-
         public static void Show(RectTransform root, Campaign progress, Action<int> drive,
             Action levels, Action garage, Action story)
         {
@@ -56,59 +55,6 @@ namespace CodeBase.UI
             Key(tile,CandyFace.Style.Tile,action);
             Icon(tile,index,0,25,106);
             Caption(tile,name,0,-47,40,Cocoa,164);
-        }
-
-        private static void Stars(RectTransform root, int stars)
-        {
-            var panel = Box(root,"Stars",-192,-100,246,89);
-            panel.anchorMin = panel.anchorMax = Vector2.one;
-            Plate(panel,CandyFace.Style.Ribbon);
-            Icon(panel,3,-80,3,89);
-            Caption(panel,$"{stars} / 48",36,2,45,Cocoa,159);
-        }
-
-        private static Text Caption(Transform parent, string value, int x, int y, int size, int tint, int width)
-        {
-            var text = Label(parent,value,x,y,size,tint,width);
-            text.font = Resources.Load<Font>("Hud/LilitaOne-Regular");
-            text.fontStyle = FontStyle.Normal;
-            return text;
-        }
-
-        private static RawImage Picture(RectTransform frame, string file)
-        {
-            var picture = frame.gameObject.AddComponent<RawImage>();
-            picture.texture = Resources.Load<Texture2D>("Hud/"+file);
-            picture.raycastTarget = false;
-            return picture;
-        }
-
-        private static void Icon(Transform parent, int index, int x, int y, int size)
-        {
-            var icon = Picture(Box(parent,"Icon",x,y,size,size),"TravelIcons");
-            // Four 543-pixel squares across a 2172 x 724 transparent strip.
-            icon.uvRect = new Rect(.25f*index,.125f,.25f,.75f);
-        }
-
-        private static CandyFace Plate(RectTransform frame, CandyFace.Style style)
-        {
-            var plate = frame.gameObject.AddComponent<CandyFace>();
-            plate.Look = style;
-            plate.raycastTarget = style != CandyFace.Style.Ribbon;
-            return plate;
-        }
-
-        private static void Key(RectTransform frame, CandyFace.Style style, Action action)
-        {
-            var face = Plate(frame,style);
-            var button = frame.gameObject.AddComponent<Button>();
-            button.targetGraphic = face;
-            var colors = button.colors;
-            colors.highlightedColor = Color.white;
-            colors.pressedColor = new Color(1f,.82f,.63f);
-            colors.fadeDuration = .07f;
-            button.colors = colors;
-            button.onClick.AddListener(action.Invoke);
         }
     }
 }
