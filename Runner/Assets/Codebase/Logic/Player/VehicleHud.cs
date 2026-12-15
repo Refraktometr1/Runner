@@ -1,5 +1,4 @@
 using UnityEngine;
-using UnityEngine.Events;
 using UnityEngine.UI;
 
 namespace CodeBase.Logic.Player
@@ -17,13 +16,9 @@ namespace CodeBase.Logic.Player
         private PlayerVehicle _vehicle;
         private RoadCourse _course;
         private Text _coins;
-        private UnityAction _retry;
-        private UnityAction _next;
         private bool _protected;
-        private bool _showingRetry;
 
-        public static void Create(Transform hud, PlayerVehicle vehicle, RoadCourse course,
-            UnityAction retry, UnityAction next)
+        public static void Create(Transform hud, PlayerVehicle vehicle, RoadCourse course)
         {
             var rect = Child(hud, "Hearts", new Vector2(232, 76));
             rect.anchorMin = rect.anchorMax = new Vector2(0.5f, 1f);
@@ -32,12 +27,9 @@ namespace CodeBase.Logic.Player
             view.raycastTarget = false;
             view._vehicle = vehicle;
             view._course = course;
-            view._retry = retry;
-            view._next = next;
             Counter(hud, "Level", -300f, Color.white).text = $"LEVEL  {course.Level:00}";
             view._coins = Counter(hud, "Coins", 300f, new Color32(255, 216, 83, 255));
             course.CoinsChanged += view.RefreshCoins;
-            course.Finished += view.ShowVictory;
             vehicle.ChangeHealth += view.Refresh;
             view.RefreshCoins();
             view.Refresh();
@@ -48,10 +40,7 @@ namespace CodeBase.Logic.Player
             if (_vehicle != null)
                 _vehicle.ChangeHealth -= Refresh;
             if (_course != null)
-            {
                 _course.CoinsChanged -= RefreshCoins;
-                _course.Finished -= ShowVictory;
-            }
             base.OnDestroy();
         }
 
@@ -65,11 +54,6 @@ namespace CodeBase.Logic.Player
         {
             _protected = _vehicle.IsProtected;
             SetVerticesDirty();
-            if (_vehicle.Current <= 0 && !_showingRetry)
-            {
-                _showingRetry = true;
-                ShowRetry();
-            }
         }
 
         protected override void OnPopulateMesh(VertexHelper mesh)
@@ -111,48 +95,6 @@ namespace CodeBase.Logic.Player
         }
 
         private void RefreshCoins() => _coins.text = $"COINS  {_course.Coins} / {_course.TotalCoins}";
-
-        private void ShowVictory()
-        {
-            var overlay = Overlay("Victory");
-            Label(overlay, $"Level {_course.Level:00} complete", 68, 146f, Color.white);
-            Label(overlay, _coins.text, 46, 44f, _coins.color);
-            ActionButton(overlay, "Replay", -206f, _retry);
-            ActionButton(overlay, _course.Level == TestCourse.Count ? "Level 1" : "Next level", 206f, _next);
-        }
-
-        private void ShowRetry()
-        {
-            var overlay = Overlay("Defeat");
-            Label(overlay, "Out of hearts", 68, 86f, Color.white);
-            ActionButton(overlay, "Retry", 0f, _retry);
-        }
-
-        private RectTransform Overlay(string name)
-        {
-            var overlay = Child(transform.parent, name, Vector2.zero);
-            overlay.anchorMin = Vector2.zero;
-            overlay.anchorMax = Vector2.one;
-            overlay.gameObject.AddComponent<Image>().color = new Color32(9, 24, 38, 190);
-            overlay.gameObject.AddComponent<CanvasGroup>();
-            return overlay;
-        }
-
-        private static void ActionButton(RectTransform overlay, string name, float x, UnityAction action)
-        {
-            var rect = Child(overlay, name, new Vector2(360, 120));
-            rect.anchoredPosition = new Vector2(x, -98f);
-            var face = rect.gameObject.AddComponent<Image>();
-            face.color = new Color32(87, 229, 201, 255);
-            var button = rect.gameObject.AddComponent<Button>();
-            button.targetGraphic = face;
-            Label(rect, name.ToUpperInvariant(), 48, 0f, new Color32(13, 35, 53, 255));
-            button.onClick.AddListener(() =>
-            {
-                overlay.GetComponent<CanvasGroup>().interactable = false;
-                action();
-            });
-        }
 
         private static Text Label(Transform parent, string caption, int size, float y, Color tint)
         {

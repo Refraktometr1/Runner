@@ -15,6 +15,7 @@ namespace Runner.PlayModeTests
         private const string Initial = "Assets/Scenes/Initial.unity";
         private const string Main = "Assets/Scenes/Main.unity";
         private bool startedGame;
+        private string saved;
 
         [UnitySetUp]
         public IEnumerator LoadGame()
@@ -25,6 +26,8 @@ namespace Runner.PlayModeTests
 
             Assert.That(GameObject.Find("GameBootstrapper"), Is.Null, "A game is already running.");
             Assert.That(GameObject.Find("ProjectContext(Clone)"), Is.Null, "A project context already exists.");
+            saved = PlayerPrefs.HasKey("Progress") ? PlayerPrefs.GetString("Progress") : null;
+            PlayerPrefs.DeleteKey("Progress");
             startedGame = true;
             yield return SceneManager.LoadSceneAsync(Initial);
             float deadline = Time.realtimeSinceStartup + 20f;
@@ -32,6 +35,15 @@ namespace Runner.PlayModeTests
             {
                 Assert.That(Time.realtimeSinceStartup, Is.LessThan(deadline),
                     "Bootstrap timed out waiting for Main and the player car.");
+                yield return null;
+            }
+            Assert.That(GameObject.Find("Main menu"), Is.Not.Null);
+            GameObject.Find("Levels").GetComponent<Button>().onClick.Invoke();
+            Assert.That(GameObject.Find("Level 02").GetComponent<Button>().interactable, Is.False);
+            GameObject.Find("Level 01").GetComponent<Button>().onClick.Invoke();
+            while (!GameObject.Find("Road course"))
+            {
+                Assert.That(Time.realtimeSinceStartup, Is.LessThan(deadline), "Level 01 did not load.");
                 yield return null;
             }
         }
@@ -119,6 +131,10 @@ namespace Runner.PlayModeTests
             yield return new WaitForFixedUpdate();
             Assert.That(body.position.z, Is.EqualTo(stoppedAt).Within(0.001f));
 
+            Assert.That(GameObject.Find("Journal"), Is.Not.Null);
+            StringAssert.Contains("\"Awards\":[7,", PlayerPrefs.GetString("Progress"));
+            GameObject.Find("Skip").GetComponent<Button>().onClick.Invoke();
+            Assert.That(GameObject.Find("Journal"), Is.Null);
             var next = GameObject.Find("Hud(Clone)/Victory/Next level");
             Assert.That(next, Is.Not.Null);
             ExecuteEvents.Execute(next, new PointerEventData(EventSystem.current), ExecuteEvents.pointerClickHandler);
@@ -222,6 +238,9 @@ namespace Runner.PlayModeTests
                 yield break;
 
             startedGame = false;
+            if (saved == null) PlayerPrefs.DeleteKey("Progress");
+            else PlayerPrefs.SetString("Progress", saved);
+            PlayerPrefs.Save();
             Scene scene = SceneManager.GetActiveScene();
             if (scene.path == Initial || scene.path == Main)
             {
