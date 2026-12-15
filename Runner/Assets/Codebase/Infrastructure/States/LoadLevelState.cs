@@ -70,16 +70,26 @@ namespace CodeBase.Infrastructure.States
       _gameFactory.CreateRoadsideEnvironment(hero.transform);
       var course = hero.AddComponent<RoadCourse>();
       course.Construct(_testLevel);
-      InitHud(hero);
+      InitHud(hero, course);
 
       CameraFollow(hero);
     }
 
-    private void InitHud(GameObject hero)
+    private void InitHud(GameObject hero, RoadCourse course)
     {
       GameObject hud = _gameFactory.CreateHud();
       LaneButton.CreatePair(hud.transform, hero.GetComponent<HeroMove>());
+      VehicleHud.Create(hud.transform, hero.GetComponent<PlayerVehicle>(), course, Retry, NextLevel);
     }
+
+    private void NextLevel()
+    {
+      _testLevel = _testLevel == TestCourse.Count ? 1 : _testLevel + 1;
+      Retry();
+    }
+
+    private void Retry() =>
+      _stateMachine.Enter<LoadLevelState, string>(_progressService.Progress.WorldData.LevelName);
 
     private void CameraFollow(GameObject hero) =>
       Camera.main.GetComponent<CameraFollow>().Follow(hero);
