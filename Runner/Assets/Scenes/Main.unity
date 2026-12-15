@@ -292,9 +292,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 32b1444a47674cd297ff148d59a64c69, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  _rotationAngleX: 22
-  _distance: 12
-  _offsetY: 0.5
+  _rotationAngleX: 19
+  _distance: 13
+  _offsetY: 3.6
 --- !u!114 &1572200517
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -307,7 +307,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: fe0c91c4c21df5f42bcaa1502a20d48d, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  curveVerticalStrength: 0.01
+  curveVerticalStrength: 0
 --- !u!1 &2033540040
 GameObject:
   m_ObjectHideFlags: 0
