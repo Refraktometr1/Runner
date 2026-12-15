@@ -35,6 +35,8 @@ namespace CodeBase.Infrastructure.States
       // Older saves used properties that JsonUtility did not serialize.
       if (string.IsNullOrEmpty(progress.WorldData?.LevelName))
         progress.WorldData = new WorldData("Main");
+      progress.Campaign ??= new Campaign();
+      progress.Campaign.Normalize();
       _progressService.Progress = progress;
     }
   }

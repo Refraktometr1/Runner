@@ -26,6 +26,9 @@ namespace CodeBase.Logic.Player
         private double _protectedUntil;
 
         public event Action ChangeHealth;
+        public bool TookDamage { get; private set; }
+        public int CarCount => _cars.Length;
+        public Car GetCar(int number) => _cars[number - 1];
         public bool IsProtected => _current > 0 && Time.timeAsDouble < _protectedUntil;
 
         public float Current
@@ -60,7 +63,8 @@ namespace CodeBase.Logic.Player
 
         public void LoadProgress(PlayerProgress progress)
         {
-            if (progress.SelectedCar < 1 || progress.SelectedCar > _cars.Length)
+            if (progress.SelectedCar < 1 || progress.SelectedCar > _cars.Length ||
+                GetCar(progress.SelectedCar).RequiredStars > progress.Campaign.Stars)
                 progress.SelectedCar = 1;
             BeginAttempt(progress.SelectedCar);
         }
@@ -71,6 +75,7 @@ namespace CodeBase.Logic.Player
             SetModel(carNumber == 1 ? null : car.Model);
             _current = _max = car.Hearts;
             _protectedUntil = 0;
+            TookDamage = false;
             GetComponent<HeroMove>().enabled = true;
             ChangeHealth?.Invoke();
         }
@@ -80,6 +85,7 @@ namespace CodeBase.Logic.Player
             if (!(damage > 0) || _current <= 0 || IsProtected)
                 return;
 
+            TookDamage = true;
             float remaining = _current - Mathf.Ceil(damage);
             if (remaining > 0)
                 _protectedUntil = Time.timeAsDouble + ProtectionSeconds;

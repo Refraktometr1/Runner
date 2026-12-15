@@ -12,6 +12,7 @@ namespace Codebase.Data
         }
 
         public int SelectedCar = 1;
+        public Campaign Campaign = new Campaign();
         public WorldData WorldData;
     }
 
