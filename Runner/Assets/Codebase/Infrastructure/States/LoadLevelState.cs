@@ -1,6 +1,7 @@
 ﻿using CodeBase.CameraLogic;
 using CodeBase.Infrastructure.Factory;
 using CodeBase.Infrastructure.Services.PersistentProgress;
+using CodeBase.Logic;
 using CodeBase.Logic.Player;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -17,6 +18,7 @@ namespace CodeBase.Infrastructure.States
     //private readonly LoadingCurtain _loadingCurtain;
     private IGameFactory _gameFactory;
     private IPersistentProgressService _progressService;
+    private int _testLevel = 1;
 
     
    
@@ -66,6 +68,8 @@ namespace CodeBase.Infrastructure.States
       GameObject hero = _gameFactory.CreateHero(Vector3.zero);
       _gameFactory.CreateRoad(hero.transform);
       _gameFactory.CreateRoadsideEnvironment(hero.transform);
+      var course = hero.AddComponent<RoadCourse>();
+      course.Construct(_testLevel);
       InitHud(hero);
 
       CameraFollow(hero);
