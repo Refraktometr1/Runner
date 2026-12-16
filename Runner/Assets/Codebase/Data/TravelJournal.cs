@@ -2,27 +2,55 @@ namespace Codebase.Data
 {
     public static class TravelJournal
     {
-        // Two short captions per stop. The route can keep its artwork when the final script arrives.
-        private static readonly string[,] Pages =
+        public const string Title = "Milo & Pip – One More Verse";
+        private const string Milo = "Milo";
+        private const string Pip = "Pip";
+
+        private static readonly (string Speaker, string Words)[] Pages =
         {
-            { "The streetlights were still on when I left.", "For once, I let the last turn home go by." },
-            { "The hill smelled of apples and rain.", "At the top, I could see the whole town in the mirror." },
-            { "I used to know every shortcut here.", "Today I took the longest street I could find." },
-            { "The last few houses stood a little farther apart.", "Then the radio lost the only station I knew." },
-            { "Out in the fields, I tried to sing the rest of the song.", "I could remember the tune. The words took longer." },
-            { "I counted the turns of a windmill at the bend.", "Three slow beats, then a fourth. That was the rhythm." },
-            { "Across the lake, a strip of sunlight moved with me.", "I rolled the window down to hear the water." },
-            { "The wheels struck each joint of the old bridge.", "For a few seconds I had the whole song back." },
-            { "The ramp lifted me above the fields.", "Ahead, the traffic was already three lanes deep." },
-            { "A line of trucks hid the horizon.", "Between two of them I caught a flash of glass." },
-            { "Every passing car took a little of the wind with it.", "Through the gap I saw the first tall buildings." },
-            { "The last exit curled back toward the valley.", "I stayed with the traffic and watched the sign get small." },
-            { "Every window in the city caught the same piece of sun.", "I had to shade my eyes to find the road." },
-            { "The west side was full of music.", "At a red light, somebody whistled a familiar tune." },
-            { "The sun slipped behind the rooftops.", "One by one, the lamps picked up the beat." },
-            { "I parked where I could see all the lights.", "This time, when I sang it, I knew every word." }
+            // Suburbs
+            ( Pip, "Moving day, Milo! City by sunset?" ),
+            ( Milo, "One suitcase, one chick, three detours. Hop in!" ),
+            ( Milo, "First stop, apples for the road." ),
+            ( Pip, "I can still see our garden fence in the mirror." ),
+            ( Milo, "Next stop, the street where we met!" ),
+            ( Pip, "And stop three is... my old house again?" ),
+            ( Pip, "Who’ll sing over the fence to you tomorrow?" ),
+            ( Milo, "Turn it up, Pip! They’re playing our song." ),
+
+            // Countryside
+            ( Milo, "Two little windows, one patch of sky..." ),
+            ( Pip, "You stopped. You always belt out the last line." ),
+            ( Milo, "I don’t much like how it ends." ),
+            ( Pip, "Let’s try a new beat. Swish, swish, swish!" ),
+            ( Pip, "Look, two skies! Which one do you want?" ),
+            ( Milo, "The wobbly one. It’s got boats in it." ),
+            ( Milo, "Clack, clack, clack! The bridge is joining in." ),
+            ( Pip, "Two little windows, one patch of sky..." ),
+
+            // Highway
+            ( Pip, "Can you see my new building yet?" ),
+            ( Milo, "Does it have brake lights?" ),
+            ( Milo, "My whole view’s a big pink truck." ),
+            ( Pip, "There! By the tower with the shiny tip!" ),
+            ( Pip, "I’ll hang a yellow scarf in my window." ),
+            ( Milo, "I can’t see that far from our fence, Pip." ),
+            ( Milo, "Last exit home. We could go round again." ),
+            ( Pip, "Milo, is that why we took all those detours?" ),
+
+            // Sunset City
+            ( Milo, "I can’t sing goodbye to my best friend." ),
+            ( Pip, "Good. I never liked that line either." ),
+            ( Pip, "Even the band on the corner knows our song!" ),
+            ( Milo, "That bird just whistled a different ending." ),
+            ( Milo, "Call me at sunrise. Just like at the fence." ),
+            ( Pip, "You start. I’ve got a new last line." ),
+            ( Milo, "Two little windows, one patch of sky..." ),
+            ( Pip, "I’ll sing good morning instead of goodbye." )
         };
 
-        public static string Caption(int level, int panel) => Pages[level-1,panel];
+        public static string Speaker(int level, int panel) => Pages[(level-1)*2+panel].Speaker;
+
+        public static string Caption(int level, int panel) => Pages[(level-1)*2+panel].Words;
     }
 }

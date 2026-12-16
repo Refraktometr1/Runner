@@ -1,4 +1,4 @@
-# Runner
+# Milo & Pip – One More Verse
 
 Open `Runner/` in Unity 6000.7.0f1. Use the Initial scene to start the game.
 
@@ -6,7 +6,11 @@ Open `Runner/` in Unity 6000.7.0f1. Use the Initial scene to start the game.
 
 Drive follows your first unfinished stage. Levels lets you replay unlocked routes. Finish, collect at least 70% of the coins and avoid damage to earn three stars. Garage unlocks cars at 6, 14 and 24 stars.
 
-Progress saves locally before each new story. Story replays unlocked scenes. Edit the placeholder captions in `Assets/Codebase/Data/TravelJournal.cs`.
+Progress saves locally before each new story. Story replays unlocked scenes.
+
+Milo, a corgi who jokes his way around goodbyes, is driving his best friend Pip to her new home in the city. The detours through their old neighborhood turn into a hunt for a new ending to their morning song. At the last highway exit, Milo admits why he keeps circling back. By sunset the two friends have a plan for tomorrow's duet.
+
+The 32 illustrated panels follow the dialogue in `Assets/Codebase/Data/TravelJournal.cs`. Check the opening and ending from Story, then finish level 16 to see the credits.
 
 ## Android development build
 

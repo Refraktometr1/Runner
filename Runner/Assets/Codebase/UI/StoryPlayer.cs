@@ -127,7 +127,9 @@ namespace CodeBase.UI
         {
             _second.gameObject.SetActive(_panel == 1);
             _elapsed = 0;
-            _counter.text = $"Road Journal    •    {_panel+1} / 2";
+            string speaker = TravelJournal.Speaker(_level,_panel);
+            _counter.text = $"{speaker}    •    {_panel+1} / 2";
+            _counter.color = PosterInk.Ink(speaker == "Milo" ? 0xae471f : 0x147364);
             _caption.text = TravelJournal.Caption(_level,_panel);
             _next.text = _panel == 0 ? "Continue  ›" : "Finish  ›";
         }
@@ -152,11 +154,12 @@ namespace CodeBase.UI
             var credits = Overlay(parent,"Credits",255);
             Picture(Fill(credits,"Meadow"),"SpringHills");
             Plate(Box(credits,"Paper",0,0,1200,822),CandyFace.Style.Tile);
-            Picture(Box(credits,"Runner",0,242,660,220),"RunnerTitle");
-            Caption(credits,"16 / 16   •   Journey complete!",0,71,64,Cocoa,1100);
-            Caption(credits,"Thank you for driving.",0,-32,51,0x227953,1020);
-            Caption(credits,"Made with Unity and Zenject",0,-130,36,Cocoa,1020);
-            Pill(credits,"Home","Main menu",0,-267,462,home,true,133);
+            Picture(Box(credits,TravelJournal.Title,0,234,644,264),"RunnerTitle");
+            Caption(credits,"Milo the corgi   &   Pip the chick",0,42,57,Cocoa,1090);
+            Caption(credits,"Thanks for taking the long way with us.",0,-40,46,0x227953,1090);
+            Caption(credits,"Made with Unity, Zenject and Flat Kit",0,-126,34,Cocoa,1020);
+            Caption(credits,"Lilita One by Juan Montoreano",0,-173,32,Cocoa,1020);
+            Pill(credits,"Home","Main menu",0,-292,462,home,true,133);
             Confetti.Drop(credits);
         }
     }

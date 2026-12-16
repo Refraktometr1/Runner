@@ -18,7 +18,7 @@ namespace CodeBase.UI
             var group = Box(root,"Menu",0,0,560,900);
             SafeAnchor.Attach(group,.184f,.5f);
 
-            var title = Box(group,"Runner",43,315,684,228);
+            var title = Box(group,TravelJournal.Title,40,310,662,271);
             Picture(title,"RunnerTitle");
             int stage = progress.Next;
             var tag = Box(group,"Stage",0,86,524,88);
