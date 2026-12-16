@@ -49,14 +49,14 @@ namespace CodeBase.Logic
         {
             var mesh = new CourseMeshes();
             var random = new System.Random(933*level);
-            int verge = district == 1 ? 0x9fbd54 : district == 2 ? 0x748198 : 0x584060;
+            int verge = district == 1 ? 0x9fbd54 : district == 2 ? 0x748198 : 0x886888;
             for (int side = -1; side <= 1; side+=2)
             for (int z = 4; z < Length; z+=8)
             {
                 mesh.Box(side*21,-.36f,z,33,.54f,8.04f,Tint(verge));
-                if (district == 1) Field(mesh,side,z,random);
+                if (district == 1 && !(side == -1 && z <= 20)) Field(mesh,side,z,random);
                 if (district == 2) Highway(mesh,side,z);
-                if (district == 3) City(mesh,side,z,random);
+                if (district == 3 && !(side == 1 && z <= 20)) City(mesh,side,z,random);
             }
             return mesh.Build(StageCatalog.Districts[district]);
         }
@@ -107,7 +107,7 @@ namespace CodeBase.Logic
         {
             m.Box(s*7,.14f,z,4,.5f,8,Tint(0xd79581));
             float height = r.Next(5,21);
-            int color = z%24 == 4 ? 0x694d73 : 0x45415e;
+            int color = z%24 == 4 ? 0x98699c : 0x736393;
             m.Box(s*13,height/2,z,9,height,7.3f,Tint(color));
             m.Box(s*21,height*.7f,z,6,height*1.4f,7.9f,Tint(0x985673));
             m.Box(s*13,height,z,9.4f,.36f,7.6f,Tint(0xff9065));

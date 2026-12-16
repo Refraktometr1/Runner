@@ -20,6 +20,7 @@ namespace CodeBase.Logic
         private int _first, _next;
 
         public int Level { get; private set; }
+        public float Progress => !_finish ? 1f : Mathf.Clamp01(_body.position.z / _finish.transform.position.z);
         public int TotalCoins { get; private set; }
         public int Coins => TotalCoins - _coins.Count;
         public event Action CoinsChanged;
@@ -32,11 +33,12 @@ namespace CodeBase.Logic
             _vehicle = GetComponent<PlayerVehicle>();
             _root = new GameObject("Road course").transform;
             _material = new Material(Resources.Load<Shader>("Shaders/CurvedUnlit"));
+            _root.gameObject.AddComponent<RouteLandmarks>().Create(transform,level,_material);
             _coin = CourseMeshes.Coin();
             _barricade = CourseMeshes.Barricade();
             _arch = CourseMeshes.Finish();
-            if (level >= 5) _car = CourseMeshes.Traffic(false);
-            if (level >= 9) _truck = CourseMeshes.Traffic(true);
+            if (level >= 5) _car = TrafficModel.Build(false);
+            if (level >= 9) _truck = TrafficModel.Build(true);
 
             foreach (var item in TestCourse.Layout(level))
             {

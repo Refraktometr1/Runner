@@ -54,7 +54,9 @@ namespace CodeBase.Logic
                 float x = side * 0.84f;
                 mesh.Box(x, 0.13f, 0, 0.5f, 0.26f, 0.96f, Navy);
                 mesh.Box(x, 0.87f, 0, 0.24f, 1.54f, 0.28f, Navy);
-                mesh.Box(x, 1.65f, 0, 0.28f, 0.22f, 0.28f, Gold);
+                mesh.Box(x,1.63f,0,.44f,.12f,.4f,Navy);
+                mesh.Oval(x,1.78f,0,.18f,.19f,.18f,Gold);
+                mesh.Box(x,1.8f,-.17f,.17f,.14f,.05f,White);
             }
 
             mesh.Box(0, 0.92f, -0.18f, 2.38f, 1.1f, 0.24f, Navy);
@@ -66,6 +68,9 @@ namespace CodeBase.Logic
                 Vector3 stripe = Vector3.right * 0.32f;
                 mesh.Quad(start, end, end + stripe, start + stripe, White);
             }
+            mesh.Box(0,.92f,-.37f,.52f,.86f,.04f,Navy);
+            mesh.Box(0,1.05f,-.41f,.14f,.42f,.06f,White);
+            mesh.Box(0,.69f,-.41f,.15f,.15f,.06f,White);
             return mesh.Build("Barricade");
         }
 
@@ -87,32 +92,26 @@ namespace CodeBase.Logic
                 mesh.Box(x, 4.2f + row * 0.5f, -0.34f, 0.5f, 0.5f, 0.04f, color);
                 mesh.Box(x, 0.045f, row * 0.5f - 0.25f, 0.5f, 0.05f, 0.5f, color);
             }
+            mesh.Box(0,5.07f,0,10,.15f,.74f,White);
+            for (int s=-1; s<=1; s+=2)
+            {
+                float x = s*4.7f;
+                mesh.Box(x,2.94f,0,.14f,5.88f,.14f,Navy);
+                for (int i=0; i<3; i++)
+                {
+                    Color32 color = new[] { new Color32(250,78,76,255), Gold, new Color32(35,208,166,255) }[i];
+                    float offset = i==1 ? .62f : .17f;
+                    mesh.Oval(x+s*offset,5.4f+i*.49f,0,.48f,.61f,.48f,color);
+                    mesh.Oval(x+s*offset-.16f,5.62f+i*.49f,-.37f,.085f,.12f,.06f,White);
+                }
+                for (int i=0; i<4; i++)
+                {
+                    float dx = x+s*i*.9f;
+                    mesh.Triangle(new Vector3(dx,4,0),new Vector3(dx+s*.91f,4,0),
+                        new Vector3(dx+s*.45f,3.16f,0),i%2 == 0 ? Gold : White);
+                }
+            }
             return mesh.Build("Finish");
-        }
-
-        public static Mesh Traffic(bool truck)
-        {
-            var model = new CourseMeshes();
-            Color32 paint = truck ? new Color32(244, 127, 45, 255) : new Color32(226, 54, 77, 255);
-            float front = truck ? -3.3f : -2.1f;
-            model.Box(0, .73f, 0, 2.12f, .93f, -front * 2, paint);
-            model.Box(0, .62f, front, 1.14f, .52f, .05f, Navy);
-            model.Box(0, .32f, front, 2.18f, .16f, .14f, White);
-            float cab = truck ? -2.2f : 0f;
-            model.Box(0, 1.45f, cab, 1.88f, truck ? 1.5f : .74f, 2f, Navy);
-            model.Box(0, truck ? 2.18f : 1.82f, cab, 2f, .13f, 2.1f, paint);
-            if (truck)
-            {
-                model.Box(0, 1.97f, 1.05f, 2.25f, 2.35f, 4.35f, White);
-                model.Box(0, 2.18f, 1.05f, 2.29f, .48f, 4.4f, Gold);
-            }
-            for (int s = -1; s <= 1; s += 2)
-            {
-                model.Box(.8f * s, .78f, front, .41f, .25f, .08f, Gold);
-                model.Box(.94f * s, .38f, front + .7f, .38f, .76f, .8f, Navy);
-                model.Box(.94f * s, .38f, -front - .7f, .38f, .76f, .8f, Navy);
-            }
-            return model.Build(truck ? "Truck" : "Traffic");
         }
 
         internal void Box(float x, float y, float z, float width, float height, float depth, Color32 color)
@@ -120,7 +119,7 @@ namespace CodeBase.Logic
             var a = new Vector3(x - width / 2, y - height / 2, z - depth / 2);
             Vector3 b = a + Vector3.up * height, c = b + Vector3.right * width, d = a + Vector3.right * width;
             Vector3 back = Vector3.forward * depth;
-            Color32 shade = (Color)color * new Color(0.68f, 0.68f, 0.68f);
+            Color32 shade = (Color)color * new Color(0.81f, 0.82f, 0.87f);
             Quad(a, b, c, d, color);
             Quad(d + back, c + back, b + back, a + back, shade);
             Quad(a + back, b + back, b, a, shade);
@@ -129,7 +128,7 @@ namespace CodeBase.Logic
             Quad(a, d, d + back, a + back, shade);
         }
 
-        private void Quad(Vector3 a, Vector3 b, Vector3 c, Vector3 d, Color32 color)
+        internal void Quad(Vector3 a, Vector3 b, Vector3 c, Vector3 d, Color32 color)
         {
             Triangle(a, b, c, color);
             Triangle(a, c, d, color);
