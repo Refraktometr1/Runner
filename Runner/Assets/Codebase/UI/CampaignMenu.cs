@@ -3,6 +3,7 @@ using Codebase.Data;
 using CodeBase.Logic.Player;
 using UnityEngine;
 using static CodeBase.UI.UiKit;
+using static CodeBase.UI.SpringKit;
 
 namespace CodeBase.UI
 {
@@ -33,12 +34,6 @@ namespace CodeBase.UI
             SpringMenu.Show(_page,Campaign,_start,Levels,Garage,Gallery);
         }
 
-        private void Score(RectTransform parent, float x, float y)
-        {
-            Star(parent,x-96,y,true);
-            Label(parent,$"{Campaign.Stars} / 48",x+35,y,42,Gold);
-        }
-
         private void Garage()
         {
             Clear(_page);
@@ -56,29 +51,44 @@ namespace CodeBase.UI
         {
             Clear(_page);
             _page = Overlay(_hud,"Gallery",255);
-            Art(_page,16,1);
-            Overlay(_page,"Shade",224);
-            ActionKey(_page,"Back","<  MENU",-733,413,241,Home,false,88);
-            Label(_page,"STORY GALLERY",0,411,62).fontStyle = FontStyle.BoldAndItalic;
-            Score(_page,717,413);
+            Picture(Fill(_page,"Meadow"),"SpringHills");
+            var book = Box(_page,"Album",0,0,1920,1080);
+            Pill(book,"Back","<  Menu",-743,421,245,Home);
+            Plate(Box(book,"Title",0,421,680,134),CandyFace.Style.Ribbon);
+            Icon(book,2,-244,423,128);
+            Caption(book,"Story gallery",54,426,74,Cocoa,514);
+            Stars(book,Campaign.Stars,-217,-119);
             for (int chapter=0; chapter<4; chapter++)
             {
-                int x = chapter*432-648;
-                Label(_page,StageCatalog.Districts[chapter].ToUpperInvariant(),x,302,33,Gold);
-                for (int i=1; i<=4; i++)
-                    StoryCard(chapter*4+i,x,377-185*i);
+                int x = chapter*438-657;
+                var column = Box(book,"Chapter",x,-65,416,797);
+                Plate(column,CandyFace.Style.Tile);
+                var tab = Box(column,"District",0,332,374,88);
+                var face = tab.gameObject.AddComponent<RouteFace>();
+                face.Look = RouteFace.Style.Banner;
+                face.Chapter = chapter;
+                Caption(tab,StageCatalog.Districts[chapter],0,3,46,White,350);
+                for (int i=0; i<4; i++) StoryCard(column,chapter*4+i+1,202-i*163);
             }
         }
 
-        private void StoryCard(int level, int x, int y)
+        private void StoryCard(RectTransform column, int level, int y)
         {
             bool open = Campaign.Completed(level);
-            string name = $"Scene {level:00}";
-            Action go = () => StoryPlayer.Show(_hud,level);
-            var card = ActionKey(_page,name,"",x,y,409,open ? go : null,false,164).transform;
-            Art(Box(card,"Cover",-101,0,183,127),level,0,!open);
-            Label(card,level.ToString("00"),94,32,60,open ? White : Muted);
-            Label(card,open ? "WATCH" : "LOCKED",94,-35,26,open ? Mint : Muted);
+            var card = Box(column,$"Scene {level:00}",0,y,378,149);
+            Key(card,CandyFace.Style.Tile,open ? () => StoryPlayer.Show(_hud,level) : null);
+            if (open)
+            {
+                var frame = Box(card,"Postcard",-74,0,181,107);
+                JournalPicture.Create(frame,level,0);
+            }
+            else
+            {
+                Icon(card,2,-76,0,100);
+                card.GetChild(0).GetComponent<UnityEngine.UI.RawImage>().color = new Color(1,1,1,.42f);
+            }
+            Caption(card,level.ToString("00"),90,23,52,Cocoa,129);
+            Caption(card,open ? "Watch" : "Locked",90,-29,33,open ? 0x217757 : 0x955832,134);
         }
     }
 }
