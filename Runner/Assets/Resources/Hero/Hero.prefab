@@ -45,6 +45,7 @@ GameObject:
   - component: {fileID: 7216672372479370197}
   - component: {fileID: 6736807168434538478}
   - component: {fileID: 1804048123147816032}
+  - component: {fileID: 3593505466028459671}
   m_Layer: 0
   m_Name: Hero
   m_TagString: Untagged
@@ -158,6 +159,18 @@ MonoBehaviour:
   - Model: {fileID: 9172681588447873173, guid: 1d6a211251c4aad4a83e5084ef1b73e2, type: 3}
     Hearts: 3
     RequiredStars: 24
+--- !u!114 &3593505466028459671
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5896178067821759676}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 824cba604e2f44f4a021ffd1ec277b1a, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
 --- !u!1001 &3976592795831291998
 PrefabInstance:
   m_ObjectHideFlags: 0

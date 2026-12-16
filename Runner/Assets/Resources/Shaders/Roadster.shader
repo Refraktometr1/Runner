@@ -9,6 +9,7 @@ Shader "Runner/Roadster"
             #pragma vertex vert
             #pragma fragment frag
             #include "UnityCG.cginc"
+            #include "VehicleBodyRoll.cginc"
 
             struct Interpolators
             {
@@ -32,6 +33,10 @@ Shader "Runner/Roadster"
                     v.vertex.yz = axle + mul(roll, v.vertex.yz - axle);
                     v.normal.yz = mul(roll, v.normal.yz);
                 }
+                else
+                {
+                    RollBody(v.vertex, v.normal);
+                }
 
                 Interpolators o;
                 o.position = UnityObjectToClipPos(v.vertex);
@@ -54,7 +59,7 @@ Shader "Runner/Roadster"
 
                 half light = 0.52 + 0.34 * sun + 0.14 * n.y;
                 light += 0.14 * smoothstep(0.04, 0.22, sun);
-                half3 tint = lerp(half3(0.64, 0.59, 0.72), half3(1.10, 1.04, 0.98), light);
+                half3 tint = lerp(half3(0.77, 0.73, 0.82), half3(1.10, 1.04, 0.98), light);
                 half3 paint = i.paint.rgb * tint;
                 half sky = smoothstep(0.22, 0.94, reflection.y);
                 half rim = (1.0 - facing) * (1.0 - facing);
@@ -62,7 +67,7 @@ Shader "Runner/Roadster"
                 paint += gloss * (sky * half3(0.18, 0.22, 0.24) + 0.28 * rim);
                 paint += gloss * (0.38 * pow(shine, 16.0) + 0.7 * smoothstep(0.97, 0.992, shine));
                 paint += 0.19 * rim * saturate(n.y + 0.45);
-                paint *= 0.76 + 0.24 * smoothstep(0.0, 0.19, facing);
+                paint *= 0.84 + 0.16 * smoothstep(0.0, 0.19, facing);
                 return half4(lerp(paint, i.paint.rgb, smoothstep(0.9, 1.0, gloss)), 1);
             }
             ENDCG
