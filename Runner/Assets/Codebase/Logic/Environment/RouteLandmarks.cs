@@ -30,6 +30,12 @@ namespace CodeBase.Logic
             if (chapter == 3) BigWheel(model);
             _feature = model.Build(new[] { "Balloon", "Windmill", "Cable bridge", "Sky wheel" }[chapter]);
             _landmark = Place(_feature,paint,84);
+            // Keep the hubs in the open space below the progress bar as the car approaches.
+            if (chapter == 1 || chapter == 3)
+            {
+                _landmark.localScale = Vector3.one*.78f;
+                _landmark.localPosition += Vector3.right*(chapter == 1 ? -2.5f : 2.5f);
+            }
             _flowers = Flowers(level);
             for (int i=0; i<_beds.Length; i++) _beds[i] = Place(_flowers,paint,i*136-16);
         }
@@ -108,9 +114,17 @@ namespace CodeBase.Logic
             {
                 float a = .57f+i*Mathf.PI/2;
                 var dir = new Vector3(Mathf.Cos(a),Mathf.Sin(a),0);
-                m.Stroke(center,center+dir*6,.35f,0x774732);
-                m.Stroke(center+dir*1.6f,center+dir*6,1.28f,0xfc9b3a);
-                m.Stroke(center+dir*2,center+dir*5.7f,1.01f,0xfffee2);
+                // The shaft, frame and sail meet at shared edges. No decals compete for depth.
+                var start = center+dir*1.6f;
+                var inner = center+dir*2;
+                var tip = center+dir*5.7f;
+                var side = Vector3.Cross(Vector3.forward,dir)*.55f;
+                m.Stroke(center+dir*.5f,start,.35f,0x774732);
+                m.Stroke(start,inner,1.28f,0xfc9b3a);
+                m.Stroke(inner-side,tip-side,.18f,0xfc9b3a);
+                m.Stroke(inner+side,tip+side,.18f,0xfc9b3a);
+                m.Stroke(inner,tip,.92f,0xfffee2);
+                m.Stroke(tip,center+dir*6,1.28f,0xfc9b3a);
             }
             m.Oval(-10,7.9f,-3.27f,.84f,.84f,.45f,Tint(0xf45540));
         }
@@ -127,7 +141,8 @@ namespace CodeBase.Logic
                     float x = s*6.4f;
                     var p = new Vector3(x,13,0);
                     var q = new Vector3(x,1,d*k*5);
-                    var w = Vector3.right*.14f;
+                    // Reverse winding makes the cable visible from either side with backface culling.
+                    var w = Vector3.right*.17f;
                     m.Quad(p-w,p+w,q+w,q-w,Tint(0xffedd7));
                     m.Quad(p+w,p-w,q-w,q+w,Tint(0xffedd7));
                 }
@@ -144,12 +159,14 @@ namespace CodeBase.Logic
                 float a = i*Mathf.PI/8;
                 var p = center+new Vector3(Mathf.Cos(a),Mathf.Sin(a),0)*6.7f;
                 m.Stroke(previous,p,.38f,0xfff5a5);
-                m.Stroke(center,p,.15f,0xffbad3);
+                var inset = Vector3.forward*.15f;
+                m.Stroke(center+inset,p+inset,.2f,0xffbad3);
                 m.Oval(p.x,p.y,-.3f,.78f,.78f,.76f,Tint(i%2 == 0 ? 0xfe5184 : 0x79f5fb));
                 previous = p;
             }
             m.Oval(12,10,-.3f,1.21f,1.21f,.84f,Tint(0xffdf4b));
-            for (int s=-1; s<=1; s+=2) m.Stroke(center,new Vector3(12+3*s,0,0),.64f,0xb27fd3);
+            var support = center+Vector3.forward*.42f;
+            for (int s=-1; s<=1; s+=2) m.Stroke(support,new Vector3(12+3*s,0,support.z),.64f,0xb27fd3);
         }
 
         private void OnDestroy()

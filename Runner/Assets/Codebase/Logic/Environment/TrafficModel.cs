@@ -18,7 +18,8 @@ namespace CodeBase.Logic
             m.Box(0,.78f,0,2.1f,.75f,length-.19f,paint);
             m.Box(0,.44f,z,2.08f,.18f,.18f,Cream);
             m.Box(0,.79f,z,.94f,.41f,.12f,Tyre);
-            for (int i=-1; i<=1; i++) m.Box(0,.79f+.12f*i,z-.07f,.76f,.032f,.03f,Cream);
+            // Two broad slats remain readable while approaching the car.
+            for (int i=-1; i<=1; i+=2) m.Box(0,.79f+.09f*i,z-.08f,.76f,.085f,.05f,Glass);
             float cab = truck ? z+1.03f : .19f;
             float height = truck ? 2.22f : 1.74f;
             m.Box(0,1.14f,cab,1.97f,.42f,2.27f,paint);

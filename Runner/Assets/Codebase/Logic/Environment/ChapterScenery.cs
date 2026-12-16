@@ -53,20 +53,23 @@ namespace CodeBase.Logic
             for (int side = -1; side <= 1; side+=2)
             for (int z = 4; z < Length; z+=8)
             {
-                mesh.Box(side*21,-.36f,z,33,.54f,8.04f,Tint(verge));
-                if (district == 1 && !(side == -1 && z <= 20)) Field(mesh,side,z,random);
+                mesh.Box(side*21,-.36f,z,33,.54f,8,Tint(verge));
+                // The approach crosses the tile seam. Reserve both sides of it for the landmark.
+                bool opening = z <= 20 || z >= Length-16;
+                if (district == 1) Field(mesh,side,z,random,side == -1 && opening);
                 if (district == 2) Highway(mesh,side,z);
-                if (district == 3 && !(side == 1 && z <= 20)) City(mesh,side,z,random);
+                if (district == 3) City(mesh,side,z,random,side == 1 && opening);
             }
             return mesh.Build(StageCatalog.Districts[district]);
         }
 
         private static Color32 Tint(int rgb) => new Color32((byte)(rgb>>16),(byte)(rgb>>8),(byte)rgb,255);
 
-        private static void Field(CourseMeshes m, int side, int z, System.Random r)
+        private static void Field(CourseMeshes m, int side, int z, System.Random r, bool opening)
         {
-            m.Box(side*6,.47f,z,.16f,.24f,8,Tint(0xffdc95));
+            m.Box(side*6,.47f,z,.22f,.32f,8,Tint(0xffdc95));
             m.Box(side*6,.44f,z,.32f,1.18f,.36f,Tint(0xae6946));
+            if (opening) return;
             m.Box(side*17,0,z,14,.32f,7.8f,Tint(0xf5b951));
             float x = side*r.Next(8,16);
             m.Box(x,1,z,.48f,2.3f,.48f,Tint(0x7c4a39));
@@ -103,9 +106,10 @@ namespace CodeBase.Logic
             m.Box(s*10,11,z,20,.7f,6,Tint(0xffac49));
         }
 
-        private static void City(CourseMeshes m, int s, int z, System.Random r)
+        private static void City(CourseMeshes m, int s, int z, System.Random r, bool opening)
         {
             m.Box(s*7,.14f,z,4,.5f,8,Tint(0xd79581));
+            if (opening) return;
             float height = r.Next(5,21);
             int color = z%24 == 4 ? 0x98699c : 0x736393;
             m.Box(s*13,height/2,z,9,height,7.3f,Tint(color));
