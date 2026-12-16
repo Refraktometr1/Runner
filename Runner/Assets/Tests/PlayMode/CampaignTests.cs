@@ -149,13 +149,19 @@ namespace Runner.PlayModeTests
         public IEnumerator StarterCollectsAllStarsAndUnlocksEveryScene()
         {
             Tap("Play");
+            var pictures = new System.Collections.Generic.HashSet<(string,Rect)>();
             for (int level=1; level<=16; level++)
             {
                 yield return Drive(level);
                 string earned = string.Join(",",Enumerable.Repeat("7",level));
                 StringAssert.Contains("\"Awards\":["+earned,PlayerPrefs.GetString("Progress"));
+                // Victory opens the journal during the physics step. Let the canvas render before raycasting.
+                yield return null;
+                Assert.IsTrue(pictures.Add(CheckPage("Departure")), $"Repeated first picture at {level}");
                 Tap("Continue");
                 Assert.IsNotNull(GameObject.Find("Journal"));
+                yield return new WaitForSecondsRealtime(.4f);
+                Assert.IsTrue(pictures.Add(CheckPage("Arrival")), $"Repeated second picture at {level}");
                 Tap("Skip");
                 if (level == 16) break;
                 Tap("Next level");
@@ -168,6 +174,17 @@ namespace Runner.PlayModeTests
                 Assert.IsTrue(Key($"Scene {level:00}").interactable);
             Tap("Scene 01");
             Tap("Skip");
+            Tap("Scene 01");
+            var second = GameObject.Find("Journal").transform.Find("Illustration/Arrival");
+            float deadline = Time.realtimeSinceStartup+9;
+            while (!second.gameObject.activeInHierarchy)
+            {
+                Assert.Less(Time.realtimeSinceStartup,deadline,"The journal did not turn the page.");
+                yield return null;
+            }
+            StringAssert.Contains("Finish",Key("Continue").GetComponentInChildren<Text>().text);
+            Tap("Continue");
+            Assert.IsNull(GameObject.Find("Journal"));
             Tap("Back");
             Tap("Garage");
             for (int car=2; car<=5; car++)
@@ -186,6 +203,19 @@ namespace Runner.PlayModeTests
             Assert.AreEqual(full,PlayerPrefs.GetString("Progress"));
             Tap("Replay story");
             Tap("Skip");
+        }
+
+        private static (string,Rect) CheckPage(string page)
+        {
+            Canvas.ForceUpdateCanvases();
+            var picture = GameObject.Find("Journal/Illustration/"+page).GetComponent<RawImage>();
+            Assert.IsTrue(picture.isActiveAndEnabled);
+            Assert.IsNotNull(picture.texture);
+            Assert.AreEqual(1f,picture.color.a);
+            Assert.IsTrue(picture.uvRect.width > 0 && picture.uvRect.height > 0);
+            AssertTappable("Continue");
+            AssertTappable("Skip");
+            return (picture.texture.name,picture.uvRect);
         }
 
         private static IEnumerator Drive(int level)
