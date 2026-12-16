@@ -16,7 +16,7 @@ namespace CodeBase.UI
             art.raycastTarget = false;
             art.SetPicture(Resources.Load<Texture2D>("Hud/SpringDrive"));
             var group = Box(root,"Menu",0,0,560,900);
-            group.anchorMin = group.anchorMax = new Vector2(.184f,.5f);
+            SafeAnchor.Attach(group,.184f,.5f);
 
             var title = Box(group,"Runner",43,315,684,228);
             Picture(title,"RunnerTitle");
@@ -34,6 +34,7 @@ namespace CodeBase.UI
             Tile(group,"Garage",1,garage);
             Tile(group,"Story",2,story);
             Stars(root,progress.Stars);
+            SettingsPanel.Add(root);
         }
 
         private static void Drive(RectTransform parent, Action start)

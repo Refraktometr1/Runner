@@ -34,6 +34,7 @@ namespace CodeBase.Infrastructure.States
     public void Enter(string sceneName)
     {
       _loading = true;
+      DriveAudio.Current.StopDrive();
       _gameFactory.Cleanup();
       var loadScene =  SceneManager.LoadSceneAsync(sceneName);
       loadScene.completed += OnLoaded;
@@ -77,8 +78,10 @@ namespace CodeBase.Infrastructure.States
     {
       var course = hero.AddComponent<RoadCourse>();
       course.Construct(_level);
+      DriveAudio.Current.StartDrive(vehicle,course);
       LaneButton.CreatePair(hud,hero.GetComponent<HeroMove>());
       VehicleHud.Create(hud,vehicle,course);
+      SettingsPanel.Add(hud,hero.GetComponent<HeroMove>());
       var results = new RunResults(hud,_level,Navigate);
       bool ended = false;
       vehicle.ChangeHealth += () =>

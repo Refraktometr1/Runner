@@ -14,6 +14,7 @@ namespace CodeBase.Infrastructure
     public void Construct(GameStateMachine stateMachine, BootstrapState bootstrapState,
       LoadProgressState loadProgressState, LoadLevelState loadLevelState, GameLoopState gameLoopState)
     {
+      gameObject.AddComponent<DriveAudio>();
       _stateMachine = stateMachine;
       _stateMachine.AddState(typeof(BootstrapState), bootstrapState);
       _stateMachine.AddState(typeof(LoadProgressState), loadProgressState);

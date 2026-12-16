@@ -9,10 +9,25 @@ namespace CodeBase.UI
     {
         internal const int Cocoa = 0x602e1d;
 
+        internal static RectTransform Pill(Transform parent, string name, string title, int x, int y,
+            int width, Action action, bool primary = false, int height = 108)
+        {
+            var key = Box(parent,name,x,y,width,height);
+            Key(key,primary ? CandyFace.Style.Drive : CandyFace.Style.Ribbon,action);
+            var text = Caption(key,title,0,3,primary ? 48 : 42,primary ? UiKit.White : Cocoa,width-35);
+            if (primary)
+            {
+                var outline = text.gameObject.AddComponent<Outline>();
+                outline.effectColor = PosterInk.Ink(0xb54017);
+                outline.effectDistance = new Vector2(2,-3);
+            }
+            return key;
+        }
+
         internal static void Stars(RectTransform root, int stars, float x = -192, float y = -100)
         {
             var panel = Box(root,"Stars",x,y,246,89);
-            panel.anchorMin = panel.anchorMax = Vector2.one;
+            SafeAnchor.Attach(panel,1,1);
             Plate(panel,CandyFace.Style.Ribbon);
             Icon(panel,3,-80,3,89);
             Caption(panel,$"{stars} / 48",36,2,45,Cocoa,159);
@@ -56,6 +71,7 @@ namespace CodeBase.UI
 
         internal static void Bind(Graphic face, Action action)
         {
+            face.raycastTarget = true;
             var button = face.gameObject.AddComponent<Button>();
             button.targetGraphic = face;
             var colors = button.colors;
@@ -65,7 +81,11 @@ namespace CodeBase.UI
             colors.fadeDuration = .07f;
             button.colors = colors;
             button.interactable = action != null;
-            if (action != null) button.onClick.AddListener(action.Invoke);
+            if (action != null) button.onClick.AddListener(() =>
+            {
+                Infrastructure.DriveAudio.Current?.Tap();
+                action();
+            });
         }
     }
 }

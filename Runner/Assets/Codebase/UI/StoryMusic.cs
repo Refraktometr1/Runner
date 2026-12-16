@@ -13,6 +13,7 @@ namespace CodeBase.UI
         {
             _source = gameObject.AddComponent<AudioSource>();
             _source.playOnAwake = false;
+            _source.volume = Infrastructure.Services.SaveLoad.DriveOptions.Music * .25f;
             var samples = new float[12*Rate];
             float pitch = Mathf.Pow(2f, chapter/12f);
             int[] notes = { 0,7,12,16,19,12, 5,12,17,21,24,17, 9,16,21,24,28,21, 7,14,19,23,26,19 };
