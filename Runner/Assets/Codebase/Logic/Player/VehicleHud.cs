@@ -1,3 +1,6 @@
+using CodeBase.UI;
+using static CodeBase.UI.SpringKit;
+using static CodeBase.UI.UiKit;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -20,15 +23,17 @@ namespace CodeBase.Logic.Player
 
         public static void Create(Transform hud, PlayerVehicle vehicle, RoadCourse course)
         {
-            var rect = Child(hud, "Hearts", new Vector2(232, 76));
-            rect.anchorMin = rect.anchorMax = new Vector2(0.5f, 1f);
-            rect.anchoredPosition = new Vector2(0, -88f);
+            var rect = Top(hud,"Hearts",0,256);
+            Plate(Top(hud,"Heart plate",0,256),CandyFace.Style.Ribbon);
+            rect.SetAsLastSibling();
             var view = rect.gameObject.AddComponent<VehicleHud>();
             view.raycastTarget = false;
             view._vehicle = vehicle;
             view._course = course;
-            Counter(hud, "Level", -300f, Color.white).text = $"LEVEL  {course.Level:00}";
-            view._coins = Counter(hud, "Coins", 300f, new Color32(255, 216, 83, 255));
+            Counter(hud, "Level", -304, Cocoa).text = $"LEVEL  {course.Level:00}";
+            view._coins = Counter(hud, "Coins", 304, 0xa04a12);
+            DriveGuide.Create(hud,course);
+            DriveFeedback.Create(hud,vehicle,course);
             course.CoinsChanged += view.RefreshCoins;
             vehicle.ChangeHealth += view.Refresh;
             view.RefreshCoins();
@@ -65,8 +70,8 @@ namespace CodeBase.Logic.Player
             for (int i = 0; i < _vehicle.Max; ++i)
             {
                 float x = (i - (_vehicle.Max - 1) * 0.5f) * 76f;
-                DrawHeart(mesh, x, 1.16f, new Color32(12, 31, 47, 235));
-                Color32 fill = i >= _vehicle.Current ? new Color32(71, 88, 103, 255)
+                DrawHeart(mesh, x, 1.16f, new Color32(143, 51, 38, 255));
+                Color32 fill = i >= _vehicle.Current ? new Color32(224, 192, 146, 255)
                     : _protected ? new Color32(87, 229, 201, 255) : new Color32(255, 84, 100, 255);
                 DrawHeart(mesh, x, 1f, fill);
             }
@@ -83,41 +88,22 @@ namespace CodeBase.Logic.Player
                 mesh.AddTriangle(center, center + 1 + i, center + 1 + (i + 1) % Heart.Length);
         }
 
-        private static Text Counter(Transform hud, string name, float x, Color color)
+        private static RectTransform Top(Transform parent, string name, int x, int width)
         {
-            var rect = Child(hud, name, new Vector2(304, 76));
-            rect.anchorMin = rect.anchorMax = new Vector2(0.5f, 1f);
-            rect.anchoredPosition = new Vector2(x, -88);
-            var plate = rect.gameObject.AddComponent<Image>();
-            plate.color = new Color32(12, 31, 47, 225);
-            plate.raycastTarget = false;
-            return Label(rect, "Value", 38, 0f, color);
+            var rect = Box(parent,name,x,-91,width,90);
+            SafeAnchor.Attach(rect,.5f,1);
+            return rect;
         }
 
-        private void RefreshCoins() => _coins.text = $"COINS  {_course.Coins} / {_course.TotalCoins}";
-
-        private static Text Label(Transform parent, string caption, int size, float y, Color tint)
+        private static Text Counter(Transform hud, string name, int x, int color)
         {
-            var rect = Child(parent, caption, new Vector2(660f, 108f));
-            rect.anchoredPosition = new Vector2(0, y);
-            var label = rect.gameObject.AddComponent<Text>();
-            label.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-            label.fontSize = size;
-            label.fontStyle = FontStyle.Bold;
-            label.alignment = TextAnchor.MiddleCenter;
-            label.text = caption;
-            label.color = tint;
-            label.raycastTarget = false;
+            var rect = Top(hud,name,x,316);
+            Plate(rect,CandyFace.Style.Ribbon);
+            var label = Caption(rect,"",0,2,40,color,300);
+            label.name = "Value";
             return label;
         }
 
-        private static RectTransform Child(Transform parent, string name, Vector2 size)
-        {
-            var rect = (RectTransform)new GameObject(name, typeof(RectTransform)).transform;
-            rect.gameObject.layer = parent.gameObject.layer;
-            rect.SetParent(parent, false);
-            rect.sizeDelta = size;
-            return rect;
-        }
+        private void RefreshCoins() => _coins.text = $"COINS  {_course.Coins} / {_course.TotalCoins}";
     }
 }

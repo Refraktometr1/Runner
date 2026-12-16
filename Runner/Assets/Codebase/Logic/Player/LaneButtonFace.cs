@@ -1,3 +1,4 @@
+using CodeBase.UI;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -12,24 +13,17 @@ namespace CodeBase.Logic.Player
         protected override void OnPopulateMesh(VertexHelper mesh)
         {
             mesh.Clear();
-            Vector2 half = rectTransform.rect.size * 0.5f;
-            Plate(mesh, half, new Color32(160, 244, 230, 225));
-            Plate(mesh, half - Vector2.one * 4f, new Color32(13, 35, 53, 245));
+            var rect = rectTransform.rect;
+            CandyFace.Round(mesh,rect,64,0x8b4828,0x753922);
+            rect.size -= Vector2.one*12;
+            rect.center = Vector2.zero;
+            CandyFace.Round(mesh,rect,58,0xfffdee,0xffd584);
+            rect.size -= Vector2.one*16;
+            rect.center = Vector2.zero;
+            CandyFace.Round(mesh,rect,50,0x65dbc0,0x128478);
             float direction = Right ? 1f : -1f;
-            Chevron(mesh, -19f * direction, direction, new Color32(87, 229, 201, 255));
-            Chevron(mesh, 19f * direction, direction, Color.white);
-        }
-
-        private static void Plate(VertexHelper mesh, Vector2 half, Color32 tint)
-        {
-            const float cut = 24f;
-            float x = half.x, y = half.y;
-            Quad(mesh, new Vector2(-x, y - cut), new Vector2(-x + cut, y),
-                new Vector2(x - cut, y), new Vector2(x, y - cut), tint);
-            Quad(mesh, new Vector2(-x, -y + cut), new Vector2(-x, y - cut),
-                new Vector2(x, y - cut), new Vector2(x, -y + cut), tint);
-            Quad(mesh, new Vector2(-x + cut, -y), new Vector2(-x, -y + cut),
-                new Vector2(x, -y + cut), new Vector2(x - cut, -y), tint);
+            Chevron(mesh,-19f*direction,direction,new Color32(179,255,225,255));
+            Chevron(mesh,19f*direction,direction,Color.white);
         }
 
         private static void Chevron(VertexHelper mesh, float x, float direction, Color32 tint)
