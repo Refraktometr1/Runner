@@ -8,6 +8,6 @@ MonoBehaviour:
   m_GameObject: {fileID: 0}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: f65e28d0debda63429efbca8a5e6ee69, type: 3}
+  m_Script: {fileID: 11500000, guid: b717869e0b7b788459f24d69621e6927, type: 3}
   m_Name: Bar
   m_EditorClassIdentifier: 

@@ -8,6 +8,6 @@ MonoBehaviour:
   m_GameObject: {fileID: 0}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 2d651675af1c6f14a8e56772e1f69e25, type: 3}
+  m_Script: {fileID: 11500000, guid: 6a9428d42c109574b964b0556f0b57be, type: 3}
   m_Name: QuxInstaller
   m_EditorClassIdentifier: 
