@@ -11,7 +11,12 @@ namespace CodeBase.Infrastructure
         private static readonly string[] Tracks = { "Suburbs", "Countryside", "Highway", "Sunset" };
         internal static DriveAudio Current { get; private set; }
         private AudioSource _music, _motor, _effects, _keys;
-        private AudioClip _coin, _tap, _impact;
+        // Five notes, each a semitone higher, starting three semitones below the original.
+        private static readonly float[] CoinPitches = { .8409f, .8909f, .9439f, 1f, 1.0595f };
+        private readonly AudioSource[] _chimes = new AudioSource[2];
+        private AudioClip _tap, _impact;
+        private float _lastCoin = float.NegativeInfinity;
+        private int _note, _voice;
         private PlayerVehicle _car;
         private RoadCourse _course;
         private float _health, _previousX;
@@ -29,7 +34,12 @@ namespace CodeBase.Infrastructure
             _keys.ignoreListenerPause = true;
             _tap = Load("Tap");
             _impact = Load("Impact");
-            _coin = Load("Coin");
+            var coin = Load("Coin");
+            for (int i = 0; i < _chimes.Length; i++)
+            {
+                _chimes[i] = Channel();
+                _chimes[i].clip = coin;
+            }
             ApplyVolume();
         }
 
@@ -45,6 +55,7 @@ namespace CodeBase.Infrastructure
             _music.volume = .103f*DriveOptions.Music;
             _motor.volume = .016f*DriveOptions.Effects;
             _effects.volume = .165f*DriveOptions.Effects;
+            foreach (var chime in _chimes) chime.volume = .5f*_effects.volume;
             _keys.volume = .087f*DriveOptions.Effects;
         }
 
@@ -75,7 +86,19 @@ namespace CodeBase.Infrastructure
             _motor.pitch = Mathf.MoveTowards(_motor.pitch,pitch,Time.deltaTime*.86f);
         }
 
-        private void Chime() => _effects.PlayOneShot(_coin,.6f);
+        private void Chime()
+        {
+            // Pickups are 0.2 s apart. Missing one leaves a gap of at least 0.4 s.
+            float now = Time.fixedTime;
+            if (now - _lastCoin > .3f) _note = 0;
+            _lastCoin = now;
+            // Let the previous note ring out without changing its pitch or the impact sound.
+            var source = _chimes[_voice];
+            source.pitch = CoinPitches[_note];
+            source.Play();
+            _voice = (_voice + 1) % _chimes.Length;
+            _note = (_note + 1) % CoinPitches.Length;
+        }
 
         private void Impact()
         {
@@ -91,6 +114,8 @@ namespace CodeBase.Infrastructure
             _car = null;
             _motor.Stop();
             _music.Stop();
+            foreach (var chime in _chimes) chime.Stop();
+            _lastCoin = float.NegativeInfinity;
         }
 
         internal void Result(bool won) => Play(won ? "Win" : "Loss",false);
