@@ -51,7 +51,7 @@ namespace Runner.PlayModeTests
                 leaned |= degrees > 0.1f;
                 if (leaned && degrees == 0f) break;
             }
-            Assert.That(root.position.x, Is.EqualTo(start + 3f * direction).Within(0.001f));
+            Assert.That(root.position.x, Is.EqualTo(start + 3.3f * direction).Within(0.001f));
         }
     }
 }

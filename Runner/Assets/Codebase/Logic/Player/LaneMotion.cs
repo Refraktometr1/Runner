@@ -4,7 +4,6 @@ namespace CodeBase.Logic.Player
 {
     internal sealed class LaneMotion
     {
-        public const float LaneWidth = 3f;
         private const float Duration = 0.22f;
 
         private int _lane;
@@ -28,7 +27,7 @@ namespace CodeBase.Logic.Player
                 {
                     float t = _elapsed / Duration;
                     float eased = t * t * (3f - 2f * t);
-                    return (_lane + _direction * eased) * LaneWidth;
+                    return (_lane + _direction * eased) * RoadDimensions.LaneWidth;
                 }
 
                 seconds = Math.Max(0f, _elapsed - Duration);
@@ -37,7 +36,7 @@ namespace CodeBase.Logic.Player
                 _elapsed = 0f;
             }
 
-            return _lane * LaneWidth;
+                return _lane * RoadDimensions.LaneWidth;
         }
     }
 }

@@ -30,6 +30,7 @@ namespace CodeBase.Logic
             if (chapter == 3) BigWheel(model);
             _feature = model.Build(new[] { "Balloon", "Windmill", "Cable bridge", "Sky wheel" }[chapter]);
             _landmark = Place(_feature,paint,84);
+            if (chapter == 2) _landmark.localScale = new Vector3(RoadDimensions.WidthScale,1,1);
             // Keep the hubs in the open space below the progress bar as the car approaches.
             if (chapter == 1 || chapter == 3)
             {
@@ -78,7 +79,7 @@ namespace CodeBase.Logic
             var random = new System.Random(917*level);
             for (int i=0; i<15; i++)
             {
-                float x = (i%2 == 0 ? 1 : -1)*(level>12 ? 6.72f : 5.24f);
+                float x = (i%2 == 0 ? 1 : -1)*(level>12 ? 6.72f : 5.24f + RoadDimensions.EdgeOffset);
                 float z = i*9+random.Next(5);
                 float y = level>12 ? .72f : .31f;
                 var green = Tint(i%3 == 0 ? 0x72c552 : 0x299878);

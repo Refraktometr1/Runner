@@ -53,6 +53,7 @@ namespace CodeBase.Logic
                         break;
                     case TestCourse.Kind.Finish:
                         _finish = Place(item, _arch, new Vector3(10f, 4f, 0.5f), 2f);
+                        _finish.transform.localScale = new Vector3(RoadDimensions.WidthScale, 1, 1);
                         break;
                     case TestCourse.Kind.Traffic:
                     case TestCourse.Kind.Truck:
@@ -74,7 +75,7 @@ namespace CodeBase.Logic
             var prop = new GameObject(mesh.name);
             prop.SetActive(false);
             prop.transform.SetParent(_root, false);
-            prop.transform.localPosition = new Vector3(item.Lane * LaneMotion.LaneWidth, 0, item.Distance);
+            prop.transform.localPosition = new Vector3(item.Lane * RoadDimensions.LaneWidth, 0, item.Distance);
             prop.AddComponent<MeshFilter>().sharedMesh = mesh;
             prop.AddComponent<MeshRenderer>().sharedMaterial = _material;
             var trigger = prop.AddComponent<BoxCollider>();
@@ -101,7 +102,7 @@ namespace CodeBase.Logic
                 float gap = target.z - z;
                 float slide = Level >= 9 ? Mathf.SmoothStep(0, 1, (gap - 32) / 38f) : 0;
                 float side = target.x == 0 ? 1 : -Mathf.Sign(target.x);
-                prop.position = target + new Vector3(side * LaneMotion.LaneWidth * slide, 0, gap * .26f);
+                prop.position = target + new Vector3(side * RoadDimensions.LaneWidth * slide, 0, gap * .26f);
             }
         }
 

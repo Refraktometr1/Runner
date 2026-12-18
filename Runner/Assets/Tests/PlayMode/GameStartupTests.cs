@@ -80,7 +80,7 @@ namespace Runner.PlayModeTests
             Canvas.ForceUpdateCanvases();
             var body = GameObject.Find("Hero(Clone)").GetComponent<Rigidbody>();
             Assert.That(body.position.x, Is.EqualTo(0f).Within(0.001f));
-            yield return CheckTap(body, "Move Left", -3f);
+            yield return CheckTap(body, "Move Left", -3.3f);
             yield return CheckTap(body, "Move Right", 0f);
 
             // A second command on release would have carried the car into the right lane.

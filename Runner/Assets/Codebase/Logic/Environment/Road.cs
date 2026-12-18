@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using CodeBase.Logic;
 using UnityEngine;
 
 namespace Codebase.Logic.Environment
@@ -17,6 +18,7 @@ namespace Codebase.Logic.Environment
             for (int i = 0; i < _poolSize; i++)
             {
                 var roadTile = Instantiate<GameObject>(_roadTilePrefab, Vector3.forward * i * _tileSize, Quaternion.identity, this.transform);
+                roadTile.transform.localScale = new Vector3(RoadDimensions.WidthScale, 1, 1);
                 _poolTiles.Enqueue(roadTile);
             }
         }

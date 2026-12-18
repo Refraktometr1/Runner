@@ -67,8 +67,9 @@ namespace CodeBase.Logic
 
         private static void Field(CourseMeshes m, int side, int z, System.Random r, bool opening)
         {
-            m.Box(side*6,.47f,z,.22f,.32f,8,Tint(0xffdc95));
-            m.Box(side*6,.44f,z,.32f,1.18f,.36f,Tint(0xae6946));
+            float fence = side*(6 + RoadDimensions.EdgeOffset);
+            m.Box(fence,.47f,z,.22f,.32f,8,Tint(0xffdc95));
+            m.Box(fence,.44f,z,.32f,1.18f,.36f,Tint(0xae6946));
             if (opening) return;
             m.Box(side*17,0,z,14,.32f,7.8f,Tint(0xf5b951));
             float x = side*r.Next(8,16);
@@ -90,9 +91,10 @@ namespace CodeBase.Logic
 
         private static void Highway(CourseMeshes m, int s, int z)
         {
-            m.Box(s*5.7f,.6f,z,.38f,.68f,8,Tint(0xbbcddd));
-            m.Box(s*5.7f,.39f,z,.42f,1.32f,.32f,Tint(0x3b526e));
-            m.Box(s*5.7f,1,z-.18f,.34f,.21f,.08f,Tint(0xff8639));
+            float rail = s*(5.7f + RoadDimensions.EdgeOffset);
+            m.Box(rail,.6f,z,.38f,.68f,8,Tint(0xbbcddd));
+            m.Box(rail,.39f,z,.42f,1.32f,.32f,Tint(0x3b526e));
+            m.Box(rail,1,z-.18f,.34f,.21f,.08f,Tint(0xff8639));
             m.Box(s*14,0,z,12,.31f,8,Tint(0x46495b));
             m.Box(s*14,.18f,z,.27f,.06f,4,Tint(0xffefbf));
             if (z%24 == 4)
@@ -108,7 +110,8 @@ namespace CodeBase.Logic
 
         private static void City(CourseMeshes m, int s, int z, System.Random r, bool opening)
         {
-            m.Box(s*7,.14f,z,4,.5f,8,Tint(0xd79581));
+            float inset = RoadDimensions.EdgeOffset;
+            m.Box(s*(7+inset/2),.14f,z,4-inset,.5f,8,Tint(0xd79581));
             if (opening) return;
             float height = r.Next(5,21);
             int color = z%24 == 4 ? 0x98699c : 0x736393;
