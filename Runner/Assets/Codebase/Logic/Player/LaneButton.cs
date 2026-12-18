@@ -7,6 +7,7 @@ namespace CodeBase.Logic.Player
 {
     public sealed class LaneButton : Button
     {
+        private const float ControlScale = 1.4f;
         private RectTransform _rect;
         private bool _right;
 
@@ -26,8 +27,11 @@ namespace CodeBase.Logic.Player
             var button = obj.AddComponent<LaneButton>();
             button._right = right;
             button._rect = face.rectTransform;
+            // Scale the fixed-size chevrons and touch target together, keeping the safe-edge padding.
             button._rect.sizeDelta = new Vector2(196f, 156f);
-            button._rect.anchoredPosition = new Vector2(right ? -150f : 150f, 126f);
+            button._rect.localScale = Vector3.one * ControlScale;
+            Vector2 offset = new Vector2(52f, 48f) + button._rect.sizeDelta * (ControlScale * 0.5f);
+            button._rect.anchoredPosition = new Vector2(right ? -offset.x : offset.x, offset.y);
             button.AlignToSafeArea();
             button.targetGraphic = face;
             button.navigation = new Navigation { mode = Navigation.Mode.None };
