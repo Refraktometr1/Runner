@@ -46,6 +46,7 @@ namespace Runner.PlayModeTests
             Canvas.ForceUpdateCanvases();
             AssertTappable("Settings");
             Tap("Settings");
+            Assert.IsNull(GameObject.Find("Exit game"));
             for (int i=0; i<3; i++) Tap("Music down");
             Tap("Effects down");
             Tap("Frame rate down");
@@ -89,6 +90,39 @@ namespace Runner.PlayModeTests
         }
 
         [UnityTest]
+        public IEnumerator PauseCanCancelQuitAndReturnToTheMenu()
+        {
+            yield return Drive();
+            Tap("Pause");
+            yield return null;
+            AssertTappable("Exit game");
+            Tap("Exit game");
+            yield return null;
+            AssertTappable("Confirm quit");
+            AssertTappable("Cancel quit");
+            Tap("Cancel quit");
+            Assert.IsNull(GameObject.Find("Confirm quit"));
+            Assert.AreEqual(0, Time.timeScale);
+            Assert.IsTrue(AudioListener.pause);
+            AssertTappable("Leave drive");
+            Tap("Leave drive");
+            float deadline = Time.realtimeSinceStartup + 15f;
+            while (!GameObject.Find("Main menu"))
+            {
+                Assert.Less(Time.realtimeSinceStartup, deadline);
+                yield return null;
+            }
+            Assert.AreEqual(1f, Time.timeScale);
+            Assert.IsFalse(AudioListener.pause);
+            // Let the new HUD finish its first layout before raycasting the play button.
+            yield return null;
+            Canvas.ForceUpdateCanvases();
+            AssertTappable("Play");
+            yield return Drive();
+            AssertTappable("Pause");
+        }
+
+        [UnityTest]
         public IEnumerator FirstDriveReactsToCoinsSteeringAndDamage()
         {
             yield return Drive();
@@ -120,7 +154,7 @@ namespace Runner.PlayModeTests
                 .Any(a => a.clip && a.clip.name == "Loss" && !a.loop));
         }
 
-        private static IEnumerator Drive()
+        internal static IEnumerator Drive()
         {
             Tap("Play");
             float deadline = Time.realtimeSinceStartup+20;

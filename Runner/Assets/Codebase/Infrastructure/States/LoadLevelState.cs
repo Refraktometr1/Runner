@@ -81,7 +81,7 @@ namespace CodeBase.Infrastructure.States
       DriveAudio.Current.StartDrive(vehicle,course);
       LaneButton.CreatePair(hud,hero.GetComponent<HeroMove>());
       VehicleHud.Create(hud,vehicle,course);
-      SettingsPanel.Add(hud,hero.GetComponent<HeroMove>());
+      SettingsPanel.Add(hud,hero.GetComponent<HeroMove>(),()=>Navigate(0),QuitGame);
       var results = new RunResults(hud,_level,Navigate);
       bool ended = false;
       vehicle.ChangeHealth += () =>
@@ -101,6 +101,16 @@ namespace CodeBase.Infrastructure.States
         results.Victory(earned,campaign.Awards[course.Level-1],campaign.Stars,course.Coins,course.TotalCoins,first);
       };
       Camera.main.GetComponent<CameraFollow>().Follow(hero);
+    }
+
+    private void QuitGame()
+    {
+      _saves.SaveProgress();
+#if UNITY_EDITOR
+      UnityEditor.EditorApplication.ExitPlaymode();
+#else
+      Application.Quit();
+#endif
     }
   }
 }

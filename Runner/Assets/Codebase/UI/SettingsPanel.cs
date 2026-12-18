@@ -15,12 +15,16 @@ namespace CodeBase.UI
         private float _previousSpeed;
         private bool _previousPause;
         private Text _music, _effects, _fps;
+        private System.Action _home, _quit;
 
-        internal static void Add(Transform root, HeroMove driver = null)
+        internal static void Add(Transform root, HeroMove driver = null,
+            System.Action home = null, System.Action quit = null)
         {
             bool driving = driver != null;
             var view = root.gameObject.AddComponent<SettingsPanel>();
             view._driver = driver;
+            view._home = home;
+            view._quit = quit;
             var button = Pill(root,driving ? "Pause" : "Settings",driving ? "Pause" : "Settings",
                 driving ? 706 : -192,driving ? -91 : -224,242,view.Open,false,96);
             SafeAnchor.Attach(button,driving ? .5f : 1,1);
@@ -37,13 +41,37 @@ namespace CodeBase.UI
                 AudioListener.pause = true;
             }
             _panel = Overlay(transform,"Sound and display",160);
-            Plate(Box(_panel,"Paper",0,0,896,798),CandyFace.Style.Tile);
-            Caption(_panel,_driver ? "Drive paused" : "Settings",0,290,78,Cocoa,765);
-            _music = Row("Music",124,step=>Change(step,0));
-            _effects = Row("Effects",-8,step=>Change(0,step));
-            _fps = Row("Frame rate",-140,_=>Change(0,0));
-            Pill(_panel,"Close settings",_driver ? "Resume" : "Done",0,-292,425,Close,true,128);
+            int lift = _driver ? 70 : 0;
+            Plate(Box(_panel,"Paper",0,0,896,798+2*lift),CandyFace.Style.Tile);
+            Caption(_panel,_driver ? "Drive paused" : "Settings",0,290+lift,78,Cocoa,765);
+            _music = Row("Music",124+lift,step=>Change(step,0));
+            _effects = Row("Effects",-8+lift,step=>Change(0,step));
+            _fps = Row("Frame rate",-140+lift,_=>Change(0,0));
+            Pill(_panel,"Close settings",_driver ? "Resume" : "Done",0,-292+lift,_driver ? 735 : 425,Close,true,128);
+            if (_driver)
+            {
+                Pill(_panel,"Leave drive","Main menu",-191,-359,350,LeaveDrive);
+                Pill(_panel,"Exit game","Exit game",191,-359,350,ConfirmExit);
+            }
             Refresh();
+        }
+
+        private void LeaveDrive()
+        {
+            _driver.enabled = false;
+            Close();
+            _home();
+        }
+
+        private void ConfirmExit()
+        {
+            var confirm = Overlay(_panel,"Confirm exit",175);
+            Plate(Box(confirm,"Paper",0,0,990,525),CandyFace.Style.Tile);
+            Caption(confirm,"Exit game?",0,152,77,Cocoa,865);
+            Caption(confirm,"This drive will end.",0,43,49,Cocoa,865);
+            Caption(confirm,"Your completed levels are saved.",0,-25,42,0x187763,865);
+            Pill(confirm,"Confirm quit","Exit game",-210,-148,375,_quit);
+            Pill(confirm,"Cancel quit","Cancel",210,-148,375,()=>Clear(confirm),true);
         }
 
         private Text Row(string title, int y, System.Action<int> adjust)
