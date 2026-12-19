@@ -15,7 +15,7 @@ namespace CodeBase.Infrastructure.AssetManagement
       var prefab = Resources.Load<GameObject>(path);
       return Object.Instantiate(prefab);
     }
-    
+
     public GameObject Instantiate(string path, Vector3 position, Quaternion rotation)
     {
       var prefab = Resources.Load<GameObject>(path);
