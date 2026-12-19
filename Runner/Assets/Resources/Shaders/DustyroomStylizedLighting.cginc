@@ -2,6 +2,7 @@
 #define DUSTYROOM_STYLIZED_LIGHTING_INCLUDED
 
 #include "UnityPBSLighting.cginc"
+#include "RoadBend.cginc"
 
 UNITY_INSTANCING_BUFFER_START(Props)
 
@@ -218,6 +219,7 @@ inline void LightingDustyroomStylizedSpecular_GI (
 
 void vertObject(inout appdata_full v, out InputObject o) {
     UNITY_INITIALIZE_OUTPUT(InputObject, o);
+    v.vertex = BendRoadVertex(v.vertex);
     o.lightDir = WorldSpaceLightDir(v.vertex);
     o.worldNormalCustom = mul(unity_ObjectToWorld, float4(v.normal, 0.0)).xyz;
 }

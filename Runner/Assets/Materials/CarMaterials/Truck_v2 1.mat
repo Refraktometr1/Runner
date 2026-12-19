@@ -8,7 +8,7 @@ Material:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_Name: Truck_v2 1
-  m_Shader: {fileID: 4800000, guid: f7e38193b7f064d7380403618fd8b69e, type: 3}
+  m_Shader: {fileID: 4800000, guid: af41a5ecbf060ea439372be88b74c4a8, type: 3}
   m_Parent: {fileID: 2100000, guid: 509df9add1fc27846a68520ba81af7bf, type: 2}
   m_ModifiedSerializedProperties: 0
   m_ValidKeywords:

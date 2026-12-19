@@ -1,0 +1,42 @@
+name: Runner checks
+
+on:
+  push:
+    branches: ['**']
+  pull_request:
+    branches: [main, dev]
+
+permissions:
+  contents: read
+
+jobs:
+  quality:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: '8.0.x'
+      - name: Check each change and the final tree
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+          TIP: ${{ github.event.pull_request.head.sha || github.sha }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if ! git cat-file -e "$BASE^{commit}" 2>/dev/null; then
+            BASE=$(git merge-base "$TIP" origin/dev || git rev-parse "$TIP^")
+          fi
+          for sha in $(git rev-list --no-merges --reverse "$BASE..$TIP"); do
+            node tools/check.cjs --commit "$sha"
+          done
+          node tools/check.cjs --commit "$GITHUB_SHA"
+      - name: Test rules and recovery
+        run: node --test tools/check.test.cjs tools/overnight/*.test.cjs

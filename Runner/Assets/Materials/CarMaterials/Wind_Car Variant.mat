@@ -8,8 +8,8 @@ Material:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_Name: Wind_Car Variant
-  m_Shader: {fileID: 4800000, guid: f7e38193b7f064d7380403618fd8b69e, type: 3}
-  m_Parent: {fileID: 2100000, guid: d725f2d7b5ba1d544a60571e8fe4faee, type: 2}
+  m_Shader: {fileID: 4800000, guid: af41a5ecbf060ea439372be88b74c4a8, type: 3}
+  m_Parent: {fileID: 2100000, guid: 87d3e736b9e4a6445a42f990bfaf8fee, type: 2}
   m_ModifiedSerializedProperties: 0
   m_ValidKeywords:
   - DR_GRADIENT_ON

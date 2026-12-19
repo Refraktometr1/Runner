@@ -1,6 +1,7 @@
 ﻿
 
 #include "UnityCG.cginc"
+#include "RoadBend.cginc"
 
 struct appdata
 {
@@ -19,26 +20,18 @@ struct v2f
 
 sampler2D _MainTex;
 float4 _MainTex_ST;
-float _CurveStrength;
+fixed4 _Color;
 
 
 v2f vert(appdata v)
 {
 	v2f o;
 
-	float _Horizon = 100.0f;
-	float _FadeDist = 50.0f;
-
-	o.vertex = UnityObjectToClipPos(v.vertex);
-
-
-	float dist = UNITY_Z_0_FAR_FROM_CLIPSPACE(o.vertex.z);
-
-	o.vertex.y -= _CurveStrength * dist * dist * _ProjectionParams.x;
+	o.vertex = UnityObjectToClipPos(BendRoadVertex(v.vertex));
 
 	o.uv = TRANSFORM_TEX(v.uv, _MainTex);
 
-	o.color = v.color;
+	o.color = v.color * _Color;
 
 	UNITY_TRANSFER_FOG(o, o.vertex);
 	return o;

@@ -8,7 +8,7 @@ MonoBehaviour:
   m_GameObject: {fileID: 0}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 5b634c456740a0e42928511e3f2ada75, type: 3}
+  m_Script: {fileID: 11500000, guid: 2336827cdbc8d564a94c402150de2d38, type: 3}
   m_Name: TestSceneContextEvents
   m_EditorClassIdentifier: 
-  Scene: {fileID: 102900000, guid: 6a6e139b8a4d4d544a3318c53b9ae3d6, type: 3}
+  Scene: {fileID: 102900000, guid: 26664681ef538464f94907df64ab810f, type: 3}

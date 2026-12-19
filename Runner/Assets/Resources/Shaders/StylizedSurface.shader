@@ -278,5 +278,4 @@
     _FLAT_KIT_URP_END_*/
     // -----------------------------------------------
 
-    CustomEditor "StylizedSurfaceEditor"
 }

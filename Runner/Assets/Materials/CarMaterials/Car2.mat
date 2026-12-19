@@ -8,7 +8,7 @@ Material:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_Name: Car2
-  m_Shader: {fileID: 4800000, guid: bee44b4a58655ee4cbff107302a3e131, type: 3}
+  m_Shader: {fileID: 4800000, guid: af41a5ecbf060ea439372be88b74c4a8, type: 3}
   m_Parent: {fileID: 2100000, guid: 141d88390dbf70e41acabce51656f7cb, type: 2}
   m_ModifiedSerializedProperties: 0
   m_ValidKeywords:
