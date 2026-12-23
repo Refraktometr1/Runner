@@ -1,4 +1,4 @@
 #!/bin/sh
 set -eu
 node tools/check.cjs --staged
-node --test --test-reporter=spec tools/overnight/recovery.test.cjs tools/overnight/commits.test.cjs
+node --test --test-reporter=spec tools/overnight/recovery.test.cjs tools/overnight/commits.test.cjs tools/cd/*.test.cjs

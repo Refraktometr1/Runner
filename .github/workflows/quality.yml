@@ -39,4 +39,4 @@ jobs:
           done
           node tools/check.cjs --commit "$GITHUB_SHA"
       - name: Test rules and recovery
-        run: node --test tools/check.test.cjs tools/overnight/*.test.cjs
+        run: node --test tools/check.test.cjs tools/overnight/*.test.cjs tools/cd/*.test.cjs
