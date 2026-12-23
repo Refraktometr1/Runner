@@ -56,7 +56,7 @@ function finish(root, state) {
   return job;
 }
 
-async function tick({ root, destination, poll, build, retry = false }) {
+async function tick({ root, destination, poll, build, retry = false, ready = () => true }) {
   const file = join(root,'state.json');
   const state = openState(root);
   const last = state.job;
@@ -66,11 +66,13 @@ async function tick({ root, destination, poll, build, retry = false }) {
   try {
     const { pulls, history } = await poll();
     next = selectMerge(pulls,history,last?.commit ?? state.baseline);
+    const resuming = last?.phase === 'running' || (retry && last?.phase === 'failed');
+    if (!ready(next?.commit ?? (resuming ? last.commit : history[0]))) return null;
+    if (!next && !resuming) return null;
   } catch (error) {
     if (error.retryAt) save(file,{ ...state,retryAt:error.retryAt });
     throw error;
   }
-  if (!next && !(last?.phase === 'running' || (retry && last?.phase === 'failed'))) return null;
   const { pr, commit } = next || last;
   const code = next ? version(state.lastCode + 1) : last.code;
   const folder = join(destination,'PR-' + pr + '-' + commit.slice(0,12));

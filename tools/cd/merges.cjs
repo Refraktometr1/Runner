@@ -68,6 +68,15 @@ function mainHistory(root) {
   return git(src,'rev-list','--first-parent','refs/remotes/origin/main').split(/\r?\n/);
 }
 
+function hasBuilders(root, commit) {
+  if (!sha.test(commit)) throw Error('Invalid merge commit');
+  const files = git(join(root,'source'),'ls-tree','-r','--name-only',commit,
+    'Runner/Assets/Codebase/Editor','tools').split(/\r?\n/);
+  return ['AndroidDevelopment','AndroidBuild','AndroidRelease','IosExport','MobileScenes'].every(
+    name => files.includes('Runner/Assets/Codebase/Editor/' + name + '.cs')) &&
+    files.includes('tools/stage-android.cjs') && files.includes('tools/check.cjs');
+}
+
 function checkout(root, commit) {
   if (!sha.test(commit)) throw Error('Invalid merge commit');
   const src = join(root,'source');
@@ -77,4 +86,4 @@ function checkout(root, commit) {
   return src;
 }
 
-module.exports = { listMerges, selectMerge, mainHistory, checkout };
+module.exports = { listMerges, selectMerge, mainHistory, hasBuilders, checkout };
