@@ -94,3 +94,27 @@ test('a restart before or after moving files finishes publication exactly once',
     assert.equal(fs.readdirSync(job.folder).length,3);
   }
 });
+
+test('a newer merge without builders blocks retrying an earlier failed merge', async t => {
+  const { run, merge, root } = fixture(t);
+  merge(42);
+  await assert.rejects(run({ build:()=>{ throw Error('Unity'); } }));
+  merge(43);
+  assert.equal(await run({ retry:true,ready:()=>false }),null);
+  assert.equal(openState(root).lastCode,41);
+  assert.equal((await run()).pr,43);
+});
+
+test('an API backoff survives restart and preserves the merge and counter', async t => {
+  const { run, merge, root } = fixture(t);
+  merge(42);
+  const job = await run();
+  const retryAt = Date.now() + 60000;
+  const poll = () => { throw Object.assign(Error('HTTP 429'), { retryAt }); };
+  await assert.rejects(run({ poll }), /HTTP 429/);
+  assert.equal(openState(root).retryAt,retryAt);
+  merge(43);
+  assert.equal(await run({ poll:()=>assert.fail('polled too soon') }),null);
+  assert.deepEqual(openState(root).job,job);
+  assert.equal(openState(root).lastCode,job.code);
+});

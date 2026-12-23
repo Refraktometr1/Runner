@@ -40,10 +40,10 @@ test('waits for builders, checks out exact results and catches up after a build'
   commit(44);
   git('clone','-q','--no-checkout',origin,'source');
 
-  let count = 1;
+  let count = 1, requests = 0;
   const services = {
     mainHistory:()=>commits.slice(-count),
-    listMerges:()=>pulls.slice(0,count),
+    listMerges:()=>{ requests++; return pulls.slice(0,count); },
     build(home,job) {
       const source = checkout(home,job.commit);
       assert.equal(fs.readFileSync(join(source,'version'),'utf8'),String(job.pr));
@@ -57,11 +57,13 @@ test('waits for builders, checks out exact results and catches up after a build'
   const call = cmd => run(root,join(root,'files'),cmd,9,services);
   await call('setup');
   assert.match(await call('check'),/Waiting/);
+  assert.equal(requests,0);
   count = 2;
   await call('setup');
   assert.equal(await call('check'),'Up to date');
   assert.equal(await call('check'),'Up to date');
   assert.deepEqual(built,[41,43]);
+  assert.equal(requests,2);
   assert.equal(openState(root).lastCode,11);
   assert.equal(fs.readdirSync(join(root,'files')).length,2);
 });

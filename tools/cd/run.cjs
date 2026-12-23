@@ -18,13 +18,17 @@ function build(root, job) {
   const dir = join(root,'logs');
   fs.mkdirSync(dir,{recursive:true});
   const log = fs.openSync(join(dir,job.code + '.log'),'a');
-  const write = phase => save(join(dir,job.code + '.json'),{ ...job,applicationId:id,phase });
+  let stepName = 'checkout';
+  const write = phase => save(join(dir,job.code + '.json'),{ ...job,applicationId:id,phase,step:stepName });
   try {
     write('checking');
     const src = checkout(root, job.commit);
+    stepName = 'quality';
+    write('checking');
     stage(log,src,process.execPath,['tools/check.cjs','--commit',job.commit],'Check merged code');
     const args = ['-Work',job.work,'-VersionCode',String(job.code),'-ApplicationId',id];
     for (const step of ['export','package']) {
+      stepName = step;
       write(step);
       const extra = step === 'export' ? ['-Source',src] : [];
       stage(log,root,'pwsh.exe',['-NoProfile','-NonInteractive','-File',
@@ -49,6 +53,8 @@ async function run(root, destination, command, floor, services = {}) {
   let waiting = false;
   async function poll() {
     const history = historyOfMain(root);
+    const { baseline,job } = openState(root);
+    if (history[0] === (job?.commit ?? baseline)) return { history,pulls:[] };
     const pulls = await (services.listMerges ?? listMerges)();
     return { history, pulls };
   }
