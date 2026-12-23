@@ -7,7 +7,7 @@ Review merged code carefully. Unity and project tools run as the signed-in user.
 
 ## Install or update
 
-Use PowerShell 7.4+, Git, Node 22, .NET 8 and an activated Unity 6000.7.0f1
+Use PowerShell 7.4+, Git, Node 22, the .NET 8 SDK and an activated Unity 6000.7.0f1
 with Android SDK 36, NDK, OpenJDK and iOS Build Support. Run from the repository root.
 
 ```powershell
@@ -19,6 +19,10 @@ Use `0` only for a new app. Otherwise substitute the highest version code used i
 Reinstall to raise the counter or update the installed scripts. This preserves the original
 merge baseline, existing builds and higher codes. Check the counter before merging.
 Keep the upload key offline during builds.
+
+For an existing installation, run `./tools/cd/install.ps1` to update the task.
+It starts `RunnerMobile.exe` without a console so a check can run while another app has focus.
+To verify, leave that app active through a scheduled check and confirm `status.json` updates.
 
 ## Find a build
 

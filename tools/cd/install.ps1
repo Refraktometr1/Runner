@@ -45,9 +45,8 @@ function New-RunnerTask {
     $timer.StartBoundary = (Get-Date).AddMinutes(5).ToString('s')
     $timer.Repetition.Interval = 'PT5M'
     $action = $task.Actions.Create(0)
-    $action.Path = "$env:SystemRoot\System32\WindowsPowerShell\v1.0\powershell.exe"
+    $action.Path = Join-Path $bin 'RunnerMobile.exe'
     $action.WorkingDirectory = $bin
-    $action.Arguments = '-NoLogo -NoProfile -NonInteractive -WindowStyle Hidden -File "' + $bin + '\invoke.ps1"'
     return $task
 }
 
@@ -64,6 +63,8 @@ foreach ($dir in $root,$bin,$destination) {
 $lock = [IO.File]::Open("$root\worker.lock", 'OpenOrCreate', 'ReadWrite', 'None')
 try {
     $task = New-RunnerTask
+    $project = Join-Path $PSScriptRoot 'Launcher\RunnerMobile.csproj'
+    & dotnet.exe publish $project -c Release --artifacts-path "$root\compiler" -o $bin --nologo
     $scripts = 'builds.cjs','merges.cjs','run.cjs','bundle.ps1','xcode.ps1','export.ps1','package.ps1','invoke.ps1'
     foreach ($script in $scripts) {
         Copy-Item -LiteralPath "$PSScriptRoot\$script" -Destination $bin
