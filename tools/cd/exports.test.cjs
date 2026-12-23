@@ -21,6 +21,21 @@ test('PowerShell build scripts parse, including the manual signer', () => {
   assert.equal(result.status, 0, result.stderr);
 });
 
+test('the launcher refuses an overlapping manual retry', t => {
+  const cwd = fs.mkdtempSync(join(tmpdir(),'runner worker '));
+  t.after(() => fs.rmSync(cwd,{ recursive:true,force:true }));
+  fs.mkdirSync(join(cwd,'bin'));
+  fs.copyFileSync(join(__dirname,'invoke.ps1'),join(cwd,'bin','invoke.ps1'));
+  fs.writeFileSync(join(cwd,'state.json'),'{}');
+  const result = run([
+    '$lock = [IO.File]::Open("$pwd/worker.lock", "OpenOrCreate", "ReadWrite", "None")',
+    'try { & ./bin/invoke.ps1 retry; throw "Second worker started" }',
+    'catch [IO.IOException] { "Busy" } finally { $lock.Dispose() }'
+  ].join('\n'),cwd);
+  assert.equal(result.status,0,result.stderr);
+  assert.match(result.stdout,/Busy/);
+});
+
 test('Xcode check requires both native targets and the exported payload', t => {
   const cwd = fs.mkdtempSync(join(tmpdir(), 'runner zip '));
   t.after(() => fs.rmSync(cwd, { recursive:true, force:true }));
