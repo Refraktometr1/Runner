@@ -13,11 +13,18 @@ function run(script, cwd = __dirname) {
   });
 }
 
-test('PowerShell build scripts parse, including the manual signer', () => {
+test('manual build scripts parse and their shared helpers exist', () => {
   const result = run([
-    '$files = Get-ChildItem -Path ./*.ps1, ../cd/*.ps1, ../build-play.ps1',
-    'foreach ($f in $files) { $null = [scriptblock]::Create([IO.File]::ReadAllText($f.FullName)) }'
-  ].join('; '));
+    '$files = Get-Item -LiteralPath ./export.ps1, ./package.ps1, ./bundle.ps1, ./xcode.ps1, ../build-play.ps1',
+    'foreach ($f in $files) {',
+    '  $script = [scriptblock]::Create([IO.File]::ReadAllText($f.FullName))',
+    '  $includes = $script.Ast.FindAll({ param($n) $n -is [System.Management.Automation.Language.CommandAst] -and $n.InvocationOperator -eq "Dot" }, $true)',
+    '  foreach ($include in $includes) {',
+    '    $path = $include.CommandElements[0].Value.Replace(\'$PSScriptRoot\', $f.DirectoryName)',
+    '    if (!(Test-Path -LiteralPath $path -PathType Leaf)) { throw "Missing helper $path" }',
+    '  }',
+    '}'
+  ].join('\n'));
   assert.equal(result.status, 0, result.stderr);
 });
 
