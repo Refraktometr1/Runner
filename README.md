@@ -16,7 +16,11 @@ The 32 illustrated panels follow the dialogue in `Assets/Codebase/Data/TravelJou
 
 1. Run `node tools/stage-android.cjs Runner/Builds/Android` from the repository root. Use a fresh destination each time. This excludes Zenject test and sample resources whose scripts are absent from player builds.
 2. Open the copy in Unity with Android Build Support installed. Choose **Build > Android development APK**.
-3. Find the ARM64 development APK in the copy's `Builds/Runner-dev.apk`. Test in landscape with airplane mode enabled.
+3. Find the ARM64 development APK in the copy's `Builds/Runner-dev.apk`. The `.dev` package keeps test saves separate from the Play release. Test in landscape with airplane mode enabled.
+
+## Google Play release
+
+See [Google Play](GooglePlay/README.md) for the signed Android App Bundle, store listing and test checklist. The release build runs on a separate project copy and keeps the upload key outside Unity.
 
 ## Before committing
 
