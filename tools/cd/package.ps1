@@ -8,8 +8,8 @@ param(
 )
 $ErrorActionPreference = 'Stop'
 $PSNativeCommandUseErrorActionPreference = $true
-. "$PSScriptRoot/bundle.ps1"
-. "$PSScriptRoot/xcode.ps1"
+. "$PSScriptRoot/../mobile/bundle.ps1"
+. "$PSScriptRoot/../mobile/xcode.ps1"
 $Work = (Resolve-Path -LiteralPath $Work).Path
 $android = Join-Path (Split-Path $Unity) 'Data/PlaybackEngines/AndroidPlayer'
 $tools = Join-Path $android 'SDK/build-tools/36.0.0'

@@ -48,7 +48,7 @@ $out = Join-Path $root "Runner/Builds/Play-$VersionCode-$([guid]::NewGuid().ToSt
 New-Item -ItemType Directory -Path $out | Out-Null
 if (!$UnsignedBundle) { $UnsignedBundle = New-UnsignedBundle }
 $unsigned = (Resolve-Path -LiteralPath $UnsignedBundle).Path
-. "$PSScriptRoot/cd/bundle.ps1"
+. "$PSScriptRoot/mobile/bundle.ps1"
 Test-PlayBundle $unsigned $android $ApplicationId $VersionCode
 $bundle = Join-Path $out "$ApplicationId-$VersionCode.aab"
 if (!$StorePassword) { $StorePassword = Read-Host 'Keystore password' -AsSecureString }

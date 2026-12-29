@@ -9,13 +9,13 @@ const { tmpdir } = require('node:os');
 function run(script, cwd = __dirname) {
   return spawnSync('pwsh', ['-NoProfile', '-NonInteractive', '-Command',
     "$ErrorActionPreference='Stop'; " + script], {
-    encoding: 'utf8', cwd, env: { ...process.env, CD_TEST_TOOLS: __dirname }
+    encoding: 'utf8', cwd, env: { ...process.env, MOBILE_TEST_TOOLS: __dirname }
   });
 }
 
 test('PowerShell build scripts parse, including the manual signer', () => {
   const result = run([
-    '$files = Get-ChildItem -Path ./*.ps1, ../build-play.ps1',
+    '$files = Get-ChildItem -Path ./*.ps1, ../cd/*.ps1, ../build-play.ps1',
     'foreach ($f in $files) { $null = [scriptblock]::Create([IO.File]::ReadAllText($f.FullName)) }'
   ].join('; '));
   assert.equal(result.status, 0, result.stderr);
@@ -28,7 +28,7 @@ test('Xcode check requires both native targets and the exported payload', t => {
     fs.mkdirSync(join(cwd, 'src', name), { recursive:true });
     fs.writeFileSync(join(cwd, 'src', name, 'project.pbxproj'), 'PBXNativeTarget');
   }
-  const archive = name => run('. "$env:CD_TEST_TOOLS/xcode.ps1"; ' +
+  const archive = name => run('. "$env:MOBILE_TEST_TOOLS/xcode.ps1"; ' +
     'Export-XcodeArchive "$pwd/src" "$pwd/' + name + '.zip" "$pwd/' + name + '"', cwd);
   const valid = archive('ok');
   assert.equal(valid.status, 0, valid.stderr);
@@ -46,7 +46,7 @@ test('previously signed bundles are rejected before launching signing tools', t 
   fs.writeFileSync(join(cwd,'Tools','bundletool-all-test.jar'), '');
   fs.mkdirSync(join(cwd,'signed','META-INF'), { recursive:true });
   fs.writeFileSync(join(cwd,'signed','META-INF','CERT.RSA'), 'test');
-  const result = run('. "$env:CD_TEST_TOOLS/bundle.ps1"; ' +
+  const result = run('. "$env:MOBILE_TEST_TOOLS/bundle.ps1"; ' +
     '[IO.Compression.ZipFile]::CreateFromDirectory("$pwd/signed","$pwd/app.aab"); ' +
     'Test-PlayBundle "$pwd/app.aab" "$pwd" bad 1', cwd);
   assert.notEqual(result.status, 0);
