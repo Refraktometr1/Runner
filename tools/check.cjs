@@ -64,9 +64,10 @@ function check(commit) {
     if (objects.has(asset) && !objects.has(asset + '.meta'))
       throw Error('Include the matching .meta for ' + asset);
   }
+  // Keep Git in the caller's repo, but resolve the SDK from the checker's global.json.
   const run = spawnSync('dotnet',['run','--project',path.join(__dirname,'Quality','Quality.csproj'),
     '--configuration','Release','--no-launch-profile'], {
-    ...limits, input: JSON.stringify(sources), stdio: ['pipe','inherit','inherit']
+    ...limits, cwd: __dirname, input: JSON.stringify(sources), stdio: ['pipe','inherit','inherit']
   });
   if (run.status !== 0) throw Error(run.error?.message || 'C# quality checks failed.');
   console.log('Checked ' + lines + ' changed code lines, ' + Object.keys(sources).length +

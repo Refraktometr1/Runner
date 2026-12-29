@@ -19,6 +19,8 @@ test('check the staged snapshot, boundaries and limits on an isolated Git index'
   };
   git('init','-q');
   git('config','core.autocrlf','false');
+  // A caller's SDK policy must not select the compiler for the repository's checker.
+  fs.writeFileSync(join(cwd, 'global.json'), JSON.stringify({ sdk: { version: '99.0.100', rollForward: 'disable' } }));
   const dir = 'Runner/Assets/Codebase/Logic/';
   fs.mkdirSync(join(cwd,dir), { recursive:true });
   const file = dir + 'Car.cs';
