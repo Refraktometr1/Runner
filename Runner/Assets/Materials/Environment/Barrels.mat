@@ -8,7 +8,7 @@ Material:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_Name: Barrels
-  m_Shader: {fileID: 4800000, guid: bee44b4a58655ee4cbff107302a3e131, type: 3}
+  m_Shader: {fileID: 4800000, guid: b5a29c374606b27469768f31fc8e1d09, type: 3}
   m_Parent: {fileID: 2100000, guid: f9325717939b21d468c2e5658b57e7b5, type: 2}
   m_ModifiedSerializedProperties: 0
   m_ValidKeywords:

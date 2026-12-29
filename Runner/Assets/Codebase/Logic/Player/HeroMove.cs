@@ -2,81 +2,31 @@ using UnityEngine;
 
 namespace CodeBase.Logic.Player
 {
-    public class HeroMove : MonoBehaviour
+    [RequireComponent(typeof(Rigidbody))]
+    public sealed class HeroMove : MonoBehaviour
     {
-        public Vector3 Speed = Vector3.forward * 0.5f;
-        
-        private Vector3 _touchStart;
-        private Vector3 _swipeDistanse;
-        private bool _isDragging;
-        private int _moveTo;
+        [SerializeField, Min(0f)] private float _forwardSpeed = 50f;
 
-        void FixedUpdate()
+        private readonly LaneMotion _lanes = new LaneMotion();
+        private Rigidbody _body;
+        private float _centerX;
+
+        private void Awake()
         {
-            if (Mathf.Abs(transform.position.x - _moveTo) < 0.1f)
-            {
-                transform.position +=  Speed;
-            }
-            else if (transform.position.x  > _moveTo)
-            {
-                transform.position =  transform.position + Vector3.left;
-            }
-            else if (transform.position.x  < _moveTo)
-            {
-                transform.position =  transform.position + Vector3.right;
-            }
+            _body = GetComponent<Rigidbody>();
+            _centerX = _body.position.x;
         }
 
-        private void Update()
+        public void MoveLeft() => _lanes.MoveLeft();
+        public void MoveRight() => _lanes.MoveRight();
+
+        private void FixedUpdate()
         {
-            if (Input.GetMouseButtonDown(0))
-            {
-                _isDragging = true;
-                _touchStart = Input.mousePosition;
-            }
-            else if (Input.GetMouseButtonUp(0))
-            {
-                Reset();
-            }
-
-            if (!_isDragging)
-                return;
-
-            _swipeDistanse = Input.mousePosition - _touchStart;
-            if (_swipeDistanse.x < -40)
-            {
-                SwipeLeft();
-                Reset();
-            }
-
-            if (_swipeDistanse.x > 40)
-            {
-                SwipeRight();
-                Reset();
-            }
-        }
-
-        private void Reset()
-        {
-            _touchStart = Vector3.zero;
-            _isDragging = false;
-        }
-
-        private void SwipeRight()
-        {
-            if (transform.position.x < 3)
-            {
-                _moveTo = (int)transform.position.x + 3;
-            }
-        }
-    
-        private void SwipeLeft()
-        {
-            if (transform.position.x > -3)
-            {
-                _moveTo = (int)transform.position.x - 3;
-            }
+            float seconds = Time.fixedDeltaTime;
+            Vector3 position = _body.position;
+            position.x = _centerX + _lanes.Advance(seconds);
+            position.z += _forwardSpeed * seconds;
+            _body.MovePosition(position);
         }
     }
-
 }

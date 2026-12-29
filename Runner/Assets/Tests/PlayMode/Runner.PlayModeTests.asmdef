@@ -1,0 +1,10 @@
+{
+    "name": "Runner.PlayModeTests",
+    "references": [
+        "UnityEngine.UI"
+    ],
+    "optionalUnityReferences": [
+        "TestAssemblies"
+    ],
+    "autoReferenced": false
+}

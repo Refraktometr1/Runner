@@ -1,0 +1,7 @@
+Milo & Pip – One More Verse works offline. The game does not collect or share personal data. It has no accounts, ads, analytics or in-app purchases.
+
+The game checks device memory to choose a frame rate. It saves progress, car choice and settings in local app storage. It does not send this information to us.
+
+To delete local saves, clear the game's storage in Android settings or uninstall it. Android may restore a backup if you have backups enabled.
+
+For support or privacy questions, email refraktometrstudios@gmail.com.

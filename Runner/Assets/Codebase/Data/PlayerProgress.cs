@@ -11,7 +11,9 @@ namespace Codebase.Data
             WorldData = new WorldData(levelName);
         }
 
-        public WorldData WorldData { get; set; }
+        public int SelectedCar = 1;
+        public Campaign Campaign = new Campaign();
+        public WorldData WorldData;
     }
 
     [Serializable]
@@ -22,7 +24,7 @@ namespace Codebase.Data
             LevelName = levelName;
         }
 
-        public Vector3 PositionOnLevel { get; set; }
-        public string LevelName { get; set; }
+        public Vector3 PositionOnLevel;
+        public string LevelName;
     }
 }

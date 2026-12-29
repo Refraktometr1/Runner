@@ -24,12 +24,19 @@ namespace CodeBase.Infrastructure.Services.SaveLoad
         progressWriter.UpdateProgress(_progressService.Progress);
       
       PlayerPrefs.SetString(ProgressKey, _progressService.Progress.ToJson());
+      PlayerPrefs.Save();
     }
 
     public PlayerProgress LoadProgress()
     {
-      return PlayerPrefs.GetString(ProgressKey)?
-        .ToDeserialized<PlayerProgress>();
+      string json = PlayerPrefs.GetString(ProgressKey);
+      if (string.IsNullOrEmpty(json)) return null;
+      try { return json.ToDeserialized<PlayerProgress>(); }
+      catch (System.ArgumentException)
+      {
+        Debug.LogWarning("The saved progress could not be read.");
+        return null;
+      }
     }
   }
 }

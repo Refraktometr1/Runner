@@ -8,8 +8,8 @@ Material:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_Name: Roof_v2
-  m_Shader: {fileID: 4800000, guid: bee44b4a58655ee4cbff107302a3e131, type: 3}
-  m_Parent: {fileID: 2100000, guid: 7d23a03fd35d99548b0341fbfe7bff3e, type: 2}
+  m_Shader: {fileID: 4800000, guid: 850be939e7b001b4893b6b9e3c18a7b2, type: 3}
+  m_Parent: {fileID: 2100000, guid: d515660207a511244bb1cd0b082785ac, type: 2}
   m_ModifiedSerializedProperties: 0
   m_ValidKeywords:
   - DR_GRADIENT_ON
