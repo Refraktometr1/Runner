@@ -16,6 +16,14 @@ Runner/Logs
 Runner/obj
 Runner/UserSettings
 
+# Local Android signing material and build outputs
+*.keystore
+*.jks
+*.p12
+*.pfx
+*.aab
+*.apk
+
 *.csproj
 
 # Unity asset metadata and ProjectSettings belong in version control.

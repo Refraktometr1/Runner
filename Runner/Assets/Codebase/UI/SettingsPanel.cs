@@ -47,12 +47,15 @@ namespace CodeBase.UI
             _music = Row("Music",124+lift,step=>Change(step,0));
             _effects = Row("Effects",-8+lift,step=>Change(0,step));
             _fps = Row("Frame rate",-140+lift,_=>Change(0,0));
-            Pill(_panel,"Close settings",_driver ? "Resume" : "Done",0,-292+lift,_driver ? 735 : 425,Close,true,128);
+            Pill(_panel,"Close settings",_driver ? "Resume" : "Done",_driver ? 0 : 191,-292+lift,
+                _driver ? 735 : 350,Close,true,128);
             if (_driver)
             {
                 Pill(_panel,"Leave drive","Main menu",-191,-359,350,LeaveDrive);
                 Pill(_panel,"Exit game","Exit game",191,-359,350,ConfirmExit);
             }
+            else
+                Pill(_panel,"Privacy policy","Privacy policy",-191,-292,350,()=>PrivacyPanel.Show(_panel));
             Refresh();
         }
 
